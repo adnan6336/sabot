@@ -59,7 +59,7 @@ The game measures the computer while the first battle loads, picks one of five l
 - `wrangler.jsonc`, `cloudflare/worker.js`: the same server for Cloudflare Workers with Durable Objects. Connected to a Git repository, Cloudflare puts every new version online by itself; that restarts running battles.
 - `src/`: all source code in TypeScript. `src/shared` is the battle simulation, used by the browser, the Node server and Cloudflare alike; `src/shared/mesh.ts` carries it between browsers on claude.ai.
 - `tools/`: the scripts that made the tanks, grounds, trees, houses, pictures and music.
-- `test/`: the browser tests. `test/badnet.mjs` plays through networks that block WebSocket.
+- `test/`: the browser tests. `test/badnet.mjs` plays through networks that block WebSocket. `test/rounds.mjs` plays several short battles in a row in one room.
 
 ## Change something and build again
 
