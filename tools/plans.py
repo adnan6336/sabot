@@ -106,7 +106,7 @@ def daro():
     def side(n, x, z, yaw=0.): s.one(n, x, z, yaw, 1, BLUE); s.one(n, *s.twin(x, z, yaw), 1, RED)
     for a in range(-108, 109, 12): two('bk_rampart', a, -H - .8, 0); two('bk_rampart', -H - .8, a, Q)
     # ---- where the teams start: a yard behind a wall with four gates
-    s.gates((-72, -24, 24, 72), -106, -84, 6.5); s.floor(-114, -114, 114, -90, 'earth')
+    s.gates((-72, -24, 24, 72), -99.5, -82, 6.5); s.floor(-114, -114, 114, -90, 'earth')
     for a, b in ((-114, -78), (-66, -30), (-18, 18), (30, 66), (78, 114)): G(a, -90, b, -90)
     for x in (-72, -24, 24, 72): two('bk_arch', x, -90)
     for x in (-48, 0, 48): side('bk_flag', x, -92.6)
@@ -130,7 +130,7 @@ def daro():
     G(-30, -39, -30, -27); G(-42, -27, -30, -27); G(-30, -15, -30, -3); G(-30, 9, -30, 21); W(-42, 9, -30, 9); two('bk_tower', -30, -27); T(-42, 21, -36, 21); W(-39, 33, -27, 33); two('bk_pillar', -42, -15); two('bk_heap', -38, 27, .4); two('bk_jars', -33, -6, .4); two('bk_jars', -48, 12, 1.4)
     # ---- the bath: a sunken court with a shrine in the middle and pillars around it
     s.floor(-30, -27, 30, 27, 'tiles', both=False); s.floor(-16, -10, 16, 10, 'bath', both=False); s.flat(-16, -10, 16, 10, -2.6, both=False); s.ramp(-27, -8, -17, 8, 0, -2.6, 'x'); s.one('bk_shrine', 0, 0, .0, 1.0, dy=.35)
-    for x in (-21, -13, -5): two('bk_pillar', x, -14.5); two('bk_pillar', -x, -14.5)
+    for x in (-20, -12, -4): two('bk_pillar', x, -14.5); two('bk_pillar', -x, -14.5)
     W(-18, -27, -6, -27); W(9, -27, 18, -27); two('bk_heap', 14, -20.5, .2); two('bk_jars', -24, -24, .7)
     s.posts('bk_post', 'bk_pier')
     # ---- outside the walls: more of the old city, half buried, and the great round building on its hill
@@ -148,7 +148,7 @@ def gadani():
     rings = ((-14, 'sb_ring', .03), (20, 'sb_ring2', -.04), (54, 'sb_ring', PI + .04), (87, 'sb_ring2', PI - .03))
     for x, *_ in rings: # the slices lie level
         w = np.clip(1 - (np.maximum(np.abs(X - x) - 9.6, np.abs(Z) - 9) / 3.4), 0, 1); s.h[:] = s.h * (1 - w) + land(x) * w
-    s.gates((-90, -47, -2, 44), -105, -84, 6)
+    s.gates((-90, -47, -2, 44), -99.5, -82, 6)
     one('sb_bow', -45, 0, -Q); one('sb_stern', 106, 0, Q)
     for x, n, y in rings: one(n, x, 0, Q + y)
     s.zone(-82, 0, 16, 'Cutting Yard'); s.zone(3, 0, 16, 'Midship'); s.zone(70.5, 0, 16, 'Engine Room')
@@ -181,7 +181,7 @@ def gadani():
 def quarry():
     """a marble quarry: a platform with four ramps, two terraces, and fields of white blocks"""
     H = 108; s = Plan('quarry', H, 'rot', 'Ziarat Quarry', 'Marble quarry, 09:20', 'White blocks to hide behind, steep ramps, and a platform in the middle that everybody wants.', ROCK, .97, water=-.55, grass='none', wind=.4, snow=0, dust=[.80, .79, .78]); two = s.two; Q = PI / 2
-    s.gates((-72, -36, 36, 72), -100, -82, 5.5)
+    s.gates((-72, -36, 36, 72), -94.5, -78, 5.5)
     s.flat(-18, -18, 18, 18, 2.4, both=False); s.ramp(-6, -29, 6, -19, 0, 2.4, 'z'); s.ramp(-29, -6, -19, 6, 0, 2.4, 'x')
     s.flat(-108, -62, -86, 40, 2.6); s.ramp(-104, -74, -92, -63, 0, 2.6, 'z'); s.ramp(-104, 41, -92, 52, 2.6, 0, 'z'); s.ramp(-85, 8, -74, 20, 2.6, 0, 'x')
     s.flat(22, -64, 44, -50, -1.5); s.ramp(13, -62, 21, -52, 0, -1.5, 'x'); s.ramp(45, -62, 53, -52, -1.5, 0, 'x')
@@ -192,9 +192,9 @@ def quarry():
 ....................................
 .W=W=..W=W=..W=W=..W=W=..W=W=..W=W=.
 ....................................
-.......M....B....l....M....B.H..M...
+.......M.....B...l...M.....BH...M...
 .....l....s......B..........M....l..
-....W=....D...l....M...........S....
+.....W=....D..l....M..........S.....
 ........B.....W=.............M......
 .....l.......M......................
 .......M..s.....l..............U....
@@ -218,8 +218,10 @@ def quarry():
     two('qr_wall6', -105, -27, 0); two('qr_wall6', -91, 2, 0)
     # around the pools and in the lanes
     two('qr_kerb', 27, -65.6); two('qr_kerb', 39, -65.6); two('qr_mid', 33, -45.6, .05); two('qr_wall6', 14, -47, .0); two('qr_low', 52, -47, .3); two('qr_wall6', 62, -57, Q); two('qr_big', 9, -68, .05); two('qr_mid', 59, -71, 1.5)
-    for x, z in ((-23, -76), (-76, -58), (70, -80), (3, -40), (-34, -34), (47, -30)): two('qr_pile', x, z, x * .3)
-    for x, z in ((66, -88), (-20, -57), (-62, -33), (40, -76)): two('qr_drums', x, z, x)
+    for x, z in ((-14, -77), (-76, -58), (3, -40), (-34, -34), (47, -30)): two('qr_pile', x, z, x * .3)
+    # the first block behind a gate is never closer than one turn
+    two('qr_mid', 36, -70, -.05)
+    for x, z in ((66, -88), (-20, -57), (-62, -33), (47, -74)): two('qr_drums', x, z, x)
     for x, z in ((-1, -56), (30, -38)): two('barrel', x, z); two('barrel', x + .7, z + .5)
     # on the steps of the pit
     s.one('qr_derrick', -133, -70, 1.1); s.one('qr_derrick', 131, 84, 4.0); s.one('qr_derrick', 60, -139, .2)
