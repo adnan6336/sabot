@@ -19,10 +19,13 @@ const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).p
 const NAMES = ['Falcon', 'Badger', 'Kestrel', 'Bison', 'Otter', 'Lynx', 'Heron', 'Marten', 'Ibex', 'Condor', 'Raven', 'Osprey'];
 export interface Reward { xp: number; cr: number; lines: [string, number, number][]; lvl0: number; lvl1: number; unlocks: string[]; ops: { text: string; p: number; n: number; done: boolean; now: boolean }[]; mast0: number; mast1: number; firstWin: boolean; best: string[] }
 
+/** whoever played the first SABOT at this address keeps level, credits, tanks and keys; only the picture settings are measured anew */
+function first(): any { const s = JSON.parse(localStorage.getItem('sabot.profile.1') || 'null'); if (s?.o) for (const k of ['quality', 'scale', 'dynres']) delete s.o[k]; if (s) delete s.gfx; return s; }
+
 /** progress kept on this device; nothing here can be bought with money */
 export class Profile {
   d: Data; private key = 'sabot.lowpoly.1'; onChange: (() => void) | null = null; run = { shots: 0 };
-  constructor() { let s: any = null; try { s = JSON.parse(localStorage.getItem(this.key) || 'null'); } catch { s = null; } this.d = this.fix(s); this.rollDay(); this.save(); }
+  constructor() { let s: any = null; try { s = JSON.parse(localStorage.getItem(this.key) || 'null') ?? first(); } catch { s = null; } this.d = this.fix(s); this.rollDay(); this.save(); }
   private fix(s: any): Data {
     const r = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10); const z: Totals = { battles: 0, wins: 0, kills: 0, deaths: 0, assists: 0, dmg: 0, block: 0, shots: 0, hits: 0, pens: 0, caps: 0, best: 0, long: 0, time: 0 }; const D: Data = { v: 1, pid: r, name: NAMES[Math.floor(Math.random() * NAMES.length)] + Math.floor(10 + Math.random() * 89), xp: 0, cr: 600, tank: 'warden', own: ['warden', 'borzoi', 'kestrel'], lo: {}, mods: {}, cos: {}, paints: PAINTS.filter(p => !p.price).map(p => p.id), pats: PATTERNS.filter(p => !p.price && !p.how).map(p => p.id), tot: z, medals: {}, mast: {}, day: { d: '', ops: [], first: false, tanks: [] }, streak: { n: 0, last: '', best: 0 }, o: { ...DEF_OPTS }, tut: false, seen: [], gfx: { gpu: '', level: -1, bad: 9, ms: 0 } };
     if (s && typeof s === 'object' && s.v === 1) { for (const k in D) if (k in s && typeof s[k] === typeof (D as any)[k] && s[k] !== null) (D as any)[k] = s[k]; D.tot = { ...z, ...D.tot }; D.o = { ...DEF_OPTS, ...D.o }; D.own = [...new Set([...['warden', 'borzoi', 'kestrel'] as TankId[], ...D.own.filter(t => TANK_IDS.includes(t))])]; if (!D.own.includes(D.tank)) D.tank = 'warden'; if (!isFinite(D.xp) || D.xp < 0) D.xp = 0; if (!isFinite(D.cr) || D.cr < 0) D.cr = 0; } return D;
