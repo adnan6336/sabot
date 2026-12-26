@@ -1,0 +1,11 @@
+{
+  // SABOT Low Poly on Cloudflare: npx wrangler login, then npx wrangler deploy
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sabot",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2025-05-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/net.json", "/api/*", "/ws/*", "/hx/*"] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 }
+}

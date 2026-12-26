@@ -1,0 +1,80 @@
+# SABOT Low Poly
+
+The tank battle game SABOT in a soft, colourful low-poly world, made to run smoothly on ordinary laptops: eight tanks, four battlefields, four modes, up to 16 players in one battle. Empty seats are filled with bots, and bots are always marked as bots.
+
+## Play now
+
+You need Node.js 20 or newer. Nothing else has to be installed.
+
+    node server.mjs
+
+Then open http://localhost:8080. The window also prints a second address for other people on the same Wi-Fi or network. Use another port with `PORT=3000 node server.mjs` (on Windows: `set PORT=3000 && node server.mjs`).
+
+## Play with friends
+
+- **On claude.ai:** open the page there, choose **Share** and invite your friends by email (in beta on the Pro, Max, Team and Enterprise plans). They sign in to Claude, open the page while you have it open and press **Battle**. No server is needed: one player's browser runs the battle for the others, and if that player leaves, the rest go on in a new battle. Visitors who only have a public link play against bots. Source: https://support.claude.com/en/articles/9547008-share-artifacts
+- **Same network:** give them the second address that the server prints.
+- **Over the internet, on your own server:** copy `server.mjs` and the `public` folder to any machine with Node 20+ and run the same command. If you put a web server in front of it, let it pass WebSocket connections on `/ws/` and pass on answers under `/hx/` without collecting them first.
+- **Over the internet, on Cloudflare:**
+
+      npm install
+      npx wrangler login
+      npx wrangler deploy
+
+  Cloudflare prints the address of your game. Its free plan counts 100,000 requests a day, and 20 incoming WebSocket messages count as one request. By that rule a full 16-player room can run for a little over two hours a day; the paid plan removes the daily limit. Source: https://developers.cloudflare.com/durable-objects/platform/pricing/
+
+**When a network blocks WebSocket** (some company, school and mobile networks, old proxies, virus scanners), the game notices it by itself and plays the same battle through ordinary web requests. This works with `server.mjs` and on Cloudflare. To try it, add `?net=web` to the address. On Cloudflare such a player counts for up to 36,000 requests an hour instead of about 2,700.
+
+In the garage press **Battle** to join whoever is playing. To play with friends, click the line under that button ("Online, change") and choose **Open a private room**: you get a five-character code and a link to send. Friends open the link or type the code there.
+
+## Controls
+
+| | Keyboard and mouse | Gamepad (Xbox names) |
+|---|---|---|
+| Drive | W A S D, Space to brake | Left stick, A to brake |
+| Aim and fire | Mouse, left button | Right stick, RT |
+| Gunner sight, zoom | Right button, wheel | LT, RB |
+| Ammunition | 1 2 3 | Y |
+| Special ability, smoke, repair | Q, E, R | B, LB, X |
+| Artillery (when charged) | G | D-pad up |
+| Thermal view (in the sight) | T | D-pad down |
+| Look around, mark a target | C, Z | Right stick click, D-pad left |
+| Map, scoreboard, radio | M, Tab, V | Scoreboard: View, radio: D-pad right |
+
+Every key can be changed under Settings. Phones and tablets get touch controls.
+
+## If it does not run smoothly
+
+The game measures the computer while the first battle loads, picks one of five levels (Light, Low, Medium, High, Ultra), remembers it, and keeps adjusting the resolution during the battle. If it still stutters:
+
+1. **Settings, Picture, Quality:** choose **Light**.
+2. **Graphics acceleration must be on in the browser.** In Chrome and Edge: Settings, System. The game tells you when the browser draws without the graphics card.
+3. **Windows laptops with two graphics cards:** Windows Settings, System, Display, Graphics; add your browser and choose **High performance**.
+4. **Settings, Picture, Speed report** shows the graphics card, the chosen level and the measured times, ready to copy and send.
+
+## What is in this folder
+
+- `server.mjs`: the game server, ready to run (static files, matchmaking, rooms, WebSocket).
+- `public/`: the game itself. Put it on any static host and you get the version against bots. If a host refuses the `.low` and `.hgt` files, run `node pack-web.mjs web` and upload the folder `web` instead.
+- `wrangler.jsonc`, `cloudflare/worker.js`: the same server for Cloudflare Workers with Durable Objects. Connected to a Git repository, Cloudflare puts every new version online by itself; that restarts running battles.
+- `src/`: all source code in TypeScript. `src/shared` is the battle simulation, used by the browser, the Node server and Cloudflare alike; `src/shared/mesh.ts` carries it between browsers on claude.ai.
+- `tools/`: the scripts that made the tanks, grounds, trees, houses, pictures and music.
+- `test/`: the browser tests. `test/badnet.mjs` plays through networks that block WebSocket.
+
+## Change something and build again
+
+    npm install
+    npm run build
+
+- Tank numbers (armour, guns, speed, prices): `src/shared/tanks.ts`
+- Modes and scoring: `src/shared/sim.ts`
+- Bots: `src/shared/bots.ts`
+- Rewards and levels: `src/client/game/profile.ts`
+- Light, sky and colours of each map: `src/client/render/looks.ts`; colours of the ground: `tools/styles.py`
+- Look of the menus: `public/game.css`
+
+`tools/` and `test/` still contain the folder paths of the machine they were written on, and the tools also need the raw model and picture files, which are not included because of their size.
+
+## Third-party parts
+
+three.js (MIT), ws (MIT) and the fonts Fredoka and Nunito (SIL Open Font License).

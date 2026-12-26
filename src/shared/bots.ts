@@ -1,0 +1,84 @@
+import { angLerp, clamp, hyp2, lerp, Rng, sat, V3, wrap } from './math';
+import { Nav, navOf } from './nav';
+import type { Match, Tank } from './sim';
+import { Derived, penAt } from './tanks';
+import { resolveShot, Res, penChance } from './ballistics';
+import { solveElev } from './physics';
+
+export const SKILLS = [
+  { name: 'Recruit', err: 8.5, react: 1.5, lead: .55, settle: 1.9, think: .8, weak: .15, cover: .1, abil: .3 },
+  { name: 'Regular', err: 4.6, react: .95, lead: .8, settle: 1.45, think: .55, weak: .5, cover: .45, abil: .6 },
+  { name: 'Veteran', err: 2.6, react: .6, lead: .95, settle: 1.15, think: .4, weak: .85, cover: .8, abil: .9 },
+  { name: 'Elite', err: 1.3, react: .38, lead: 1, settle: .9, think: .32, weak: 1, cover: 1, abil: 1 },
+];
+export const BOT_NAMES = ['Sandstorm', 'Kodiak', 'Mireille', 'Tomahawk', 'Oksana', 'Badger', 'Zephyr', 'Lancer', 'Nomad', 'Faris', 'Juniper', 'Ironside', 'Kestral', 'Rook', 'Tundra', 'Havoc', 'Bilal', 'Mako', 'Sable', 'Vesper', 'Anvil', 'Dagny', 'Cobalt', 'Harrier', 'Ingrid', 'Talon', 'Marwan', 'Quill', 'Renko', 'Saffron', 'Thane', 'Ursa', 'Wren', 'Yusra', 'Zahir', 'Brisk', 'Corvid', 'Drift', 'Ember', 'Fennec', 'Gage', 'Hadiya', 'Isko', 'Jett', 'Kiran', 'Lupin', 'Moss', 'Nilo'];
+/** steer along a route: cut free corners, slow down for bends the vehicle cannot take at speed */
+export interface Lead { x: number; z: number; pi: number; v: number }
+export function follow(nav: Nav, p: { x: number; z: number; vx: number; vz: number }, d: Derived, path: [number, number][], pi: number, look: boolean, o: Lead): Lead {
+  while (pi < path.length && hyp2(path[pi][0] - p.x, path[pi][1] - p.z) < 5) pi++; if (look && pi + 1 < path.length) { const n = path[pi + 1]; if (hyp2(n[0] - p.x, n[1] - p.z) < 60 && nav.sweep(p.x, p.z, n[0], n[1], 27)) pi++; }
+  o.pi = pi; o.v = 99; if (pi >= path.length) return o; const q = path[pi]; o.x = q[0]; o.z = q[1]; const v = hyp2(p.vx, p.vz); let ax = p.x, az = p.z, at = 0; for (let i = pi; i + 1 < path.length && i < pi + 3; i++) { const a = path[i], b = path[i + 1]; at += hyp2(a[0] - ax, a[1] - az); if (at > 60) break; const bend = Math.abs(wrap(Math.atan2(b[0] - a[0], b[1] - a[1]) - Math.atan2(a[0] - ax, a[1] - az))); ax = a[0]; az = a[1]; if (bend < .35) continue; const R = Math.min(200, 2.6 / (1 / Math.cos(Math.min(1.45, bend / 2)) - 1)), vm = Math.max(3, d.turn * .8 * R); const room = Math.max(0, at - 5 - v * .12); o.v = Math.min(o.v, Math.sqrt(vm * vm + 13 * room)); } return o;
+}
+type Goal = 'zone' | 'hunt' | 'hold' | 'flee' | 'roam';
+
+export class BotBrain {
+  nav: Nav; rng: Rng; S; path: [number, number][] = []; pi = 0; goal: Goal = 'roam'; gx = 0; gz = 0; gi = -1; goalT = 0; thinkT: number; tgt = -1; tgtT = 0; seenT = 0; ex = 0; ey = 0; aim: V3 = [0, 0, 0]; off: V3 = [0, 1.4, 0]; offNode = 0; offT = 0; good = 0; stuck = 0; back = 0; backS = 1; coverT = 0; cx = 0; cz = 0; repath = 0; wander: number; bold: number; side: number; lastHp = 0; hitDir = 0; burst = 0; stand: number; memT = 0; mem: V3 = [0, 0, 0]; idleA = 0;
+  constructor(private m: Match, private t: Tank, public skill: number) { this.nav = navOf(m.w); this.rng = new Rng((t.slot + 1) * 7331 + Math.floor(m.rng.next() * 1e9)); this.S = SKILLS[clamp(skill, 0, 3)]; this.thinkT = this.rng.next() * .5; this.wander = this.rng.range(.3, 1.6); this.bold = this.rng.next(); this.side = this.rng.next() < .5 ? 1 : -1; this.stand = this.rng.range(60, 190); }
+  reset() { this.path = []; this.tgt = -1; this.goalT = 0; this.stuck = 0; this.back = 0; this.coverT = 0; this.lastHp = this.t.hp; this.wander = this.rng.range(.3, 1.6); this.side = this.rng.next() < .5 ? 1 : -1; if (this.rng.next() < .22 && this.m.mode !== 'last') { const c = this.rng.pick(['warden', 'borzoi', 'rampart', 'specter', 'kestrel', 'jackal', 'viper', 'halberd'] as const); this.t.next = c; } }
+  private foe(i: number): Tank | null { const o = i >= 0 ? this.m.tanks[i] : null; return o && o.alive && o.team !== this.t.team ? o : null; }
+  private pickGoal() {
+    const { m, t, rng } = this, W = m.w; this.goalT = rng.range(9, 20); const hp = t.hp / t.d.hp; const low = hp < .3 && this.S.cover > .3;
+    if (m.mode === 'conquest') { let b = -1, bs = -1e9; const Z = W.info.zones; for (let i = 0; i < Z.length; i++) { const z = m.zones[i], q = Z[i], D = hyp2(q.x - t.p.x, q.z - t.p.z); let mates = 0; for (const o of m.tanks) if (o && o.alive && o !== t && o.team === t.team && o.brain?.gi === i) mates++; const mine = z.own === t.team; let s = -D * .010 * (t.d.vF > 19 ? .5 : 1) - mates * 1.15 + rng.range(0, 1.6) + (mine ? -2.1 : 1.1) + (mine && z.cap === 1 - t.team ? 3.2 : 0) + (low && mine ? 3 : 0); if (s > bs) { bs = s; b = i; } } this.gi = b; const q = Z[b]; const a = rng.next() * 6.283, r = q.r * rng.range(.15, .8); this.goal = 'zone'; this.set(q.x + Math.sin(a) * r, q.z + Math.cos(a) * r); return; }
+    this.gi = -1; if (m.mode === 'last' && hyp2(t.p.x - m.ring.x, t.p.z - m.ring.z) > m.ring.r1 * .8) { const a = rng.next() * 6.283, r = Math.max(10, m.ring.r1 * .6) * Math.sqrt(rng.next()); this.goal = 'roam'; this.set(m.ring.x + Math.sin(a) * r, m.ring.z + Math.cos(a) * r); return; }
+    let near: Tank | null = null, nd = 1e9; for (const o of m.tanks) if (o?.alive && o.team !== t.team) { const D = hyp2(o.p.x - t.p.x, o.p.z - t.p.z) * ((t.seen >> o.slot & 1) ? .6 : 1.15) * rng.range(.8, 1.3); if (D < nd) { nd = D; near = o; } }
+    if (near && !low) { this.goal = 'hunt'; const a = Math.atan2(t.p.x - near.p.x, t.p.z - near.p.z) + this.side * rng.range(.2, 1.1), r = Math.min(nd * .7, this.stand); this.set(near.p.x + Math.sin(a) * r, near.p.z + Math.cos(a) * r); return; }
+    const a = rng.next() * 6.283, r = W.half * .7 * Math.sqrt(rng.next()); this.goal = 'roam'; this.set(Math.sin(a) * r, Math.cos(a) * r);
+  }
+  private set(x: number, z: number) { const L = this.m.w.half - 14; this.gx = clamp(x, -L, L); this.gz = clamp(z, -L, L); this.route(); }
+  private led: Lead = { x: 0, z: 0, pi: 0, v: 99 }; private late = false; private route() { const t = this.t; if (this.m.plans <= 0) { this.late = true; return; } this.m.plans--; this.late = false; const o = this.nav.below(t.p.x, t.p.z, t.p.y); this.path = this.nav.path(o ? o[0] : t.p.x, o ? o[1] : t.p.z, this.gx, this.gz, this.rng, this.wander, .5 + this.S.cover); if (o) this.path.unshift(o); this.pi = 0; this.repath = 7; }
+  private target() {
+    const { m, t } = this; let b = -1, bs = -1e9; for (const o of m.tanks) { if (!o?.alive || o.team === t.team || !(t.seen >> o.slot & 1)) continue; const D = hyp2(o.p.x - t.p.x, o.p.z - t.p.z); if (D > 560) continue; const vis = m.canSee(t, o); let s = -D * .012 + (vis ? 3.4 : 0) + (1 - o.hp / o.d.hp) * 1.5 + (o.slot === this.tgt ? 1.1 : 0) + (t.log.some(l => l.by === o.slot && m.time() - l.t < 6) ? 1.2 : 0); let mates = 0; for (const q of m.tanks) if (q?.brain && q !== t && q.team === t.team && q.brain.tgt === o.slot) mates++; s -= mates * .5; if (s > bs) { bs = s; b = o.slot; } }
+    if (b !== this.tgt) { this.tgt = b; this.tgtT = 0; this.offT = 0; this.ex = this.rng.gauss() * this.S.err * 2.2; this.ey = this.rng.gauss() * this.S.err * 1.2; }
+  }
+  /** choose where to hit: try a few plates and take the best chance to penetrate */
+  private weak(o: Tank) {
+    const { t, m } = this, d = t.d; this.offT = this.rng.range(.7, 1.4); const T = o.d.hull; const cand: V3[] = [[0, T.turret[1] * .60, T.half[2] * .92], [0, T.gun[1], T.turret[2] + .9], [T.half[0] * .7 * this.side, T.turret[1] * .72, 0], [0, T.turret[1] + .32, T.turret[2] - .3], [0, T.turret[1] * .7, -T.half[2] * .8]]; let best = -1; const f = o.f, g = t.f.go; let bo: V3 = [0, 1.35, 0], ba = 0;
+    if (this.rng.next() < this.S.weak || t.tank === 'viper') for (let a = 0; a < (t.tank === 'viper' ? 1 : 2); a++) for (const c of cand) { const wx = f.ho[0] + f.h[0] * c[0] + f.h[1] * c[1] + f.h[2] * c[2], wy = f.ho[1] + f.h[3] * c[0] + f.h[4] * c[1] + f.h[5] * c[2], wz = f.ho[2] + f.h[6] * c[0] + f.h[7] * c[1] + f.h[8] * c[2]; const dx = wx - g[0], dy = wy - g[1], dz = wz - g[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz); const am = d.ammo[a]; const r = resolveShot(o.tank, f, o.era, am.kind, penAt(am, L), d.mag > 1 ? 40 : 120, g, [dx / L, dy / L, dz / L], L + 6, null); let s = 0; if (r) { s = r.res === Res.Pen ? penChance(r.pen, r.eff) : r.res === Res.Era ? .12 : r.res === Res.Splash ? .25 : 0; if (r.res === Res.Pen && r.mods.some(q => q.i < 6)) s += .15; } if (a === 1 && o.aps > 0 && am.kind !== 'AP') s *= .3; s += (a === t.ammo ? .08 : 0) + this.rng.next() * .06 - (c[1] > 1.9 ? .1 : 0); if (s > best) { best = s; bo = c; ba = a; } }
+    else { bo = [this.rng.range(-.5, .5), T.turret[1] * this.rng.range(.6, 1.15), this.rng.range(-.8, 1)]; best = .4; ba = 0; }
+    this.off = bo; this.good = best; const soft = o.d.mass < 35 && o.d.cls !== 'Battle tank'; if (d.mag === 1) { if (soft && d.ammo.length > 2 && this.rng.next() < .35 * this.S.weak) ba = 2; else if (o.hp < d.ammo[2].dmg * .3 && best < .4) ba = 2; } else ba = best > .3 ? 0 : 1; if (t.reload < .5 || t.reload <= 0) t.cmd.ammo = ba;
+  }
+  private findCover(o: Tank): boolean { const { t, m, rng } = this; const ey = o.p.y + 2.1; let b = 1e9, ok = false; for (let i = 0; i < 12; i++) { const a = rng.next() * 6.283, r = rng.range(8, 30), x = t.p.x + Math.sin(a) * r, z = t.p.z + Math.cos(a) * r; if (!this.nav.open(x, z)) continue; const h = m.w.height(x, z); if (!m.w.segment(o.p.x, ey, o.p.z, x, h + 1.3, z, true)) continue; const c = r + Math.abs(wrap(a - t.p.yaw - Math.PI)) * 4; if (c < b) { b = c; this.cx = x; this.cz = z; ok = true; } } return ok; }
+  update(dt: number) {
+    const { m, t, S, rng } = this, c = t.cmd, p = t.p, d = t.d; if (m.phase === 'over') { c.thr = 0; c.str = 0; c.fire = false; return; }
+    this.goalT -= dt; this.thinkT -= dt; this.repath -= dt; this.tgtT += dt; this.offT -= dt; this.coverT -= dt; const hpDrop = this.lastHp - t.hp; this.lastHp = t.hp; if (m.practice) { c.thr = 0; c.str = 0; c.fire = false; return; }
+    if (this.thinkT <= 0) { this.thinkT = S.think * rng.range(.8, 1.25); this.target(); }
+    if (this.goalT <= 0 || (this.pi >= this.path.length && this.goal !== 'zone' && this.goalT < 14 && !this.late)) this.pickGoal(); else if (this.late || this.repath <= 0 && this.pi < this.path.length) this.route();
+    const o = this.foe(this.tgt); const D = o ? hyp2(o.p.x - p.x, o.p.z - p.z) : 1e9; const vis = o ? (m.tick + t.slot) % 5 === 0 ? (this.seenT = m.canSee(t, o) ? .5 : this.seenT - dt * 5, this.seenT > 0) : this.seenT > 0 : false;
+    // ---- movement
+    let gx = this.gx, gz = this.gz, sp = 1, want: number | null = null, rev = false, cap = 99; const L = follow(this.nav, p, d, this.path, this.pi, (m.tick + t.slot) % 6 === 0 && this.coverT <= 0, this.led); this.pi = L.pi; if (this.pi < this.path.length) { gx = L.x; gz = L.z; cap = L.v; } else sp = 0;
+    const threat = !!o && vis && D < 420; if (hpDrop > d.hp * .10 && this.coverT <= 0 && rng.next() < S.cover * (1.1 - this.bold * .5) && o && t.hp < d.hp * .75 && this.findCover(o)) this.coverT = rng.range(3.5, 7);
+    if (this.coverT > 0) { if (hyp2(this.cx - p.x, this.cz - p.z) > 4) { gx = this.cx; gz = this.cz; sp = 1; const a = Math.abs(wrap(Math.atan2(gx - p.x, gz - p.z) - p.yaw)); rev = a > 1.75; } else sp = 0; }
+    else if (threat && o) {
+      const light = d.mass < 42, hold = light ? .75 : .55; const aimed = Math.abs(wrap(Math.atan2(o.p.x - p.x, o.p.z - p.z) - p.yaw - p.tur)) < .06; const near = D < this.stand; if (t.reload < 1.0 && aimed && t.bloom > S.settle * .8 && d.mag === 1) sp = 0; else if (near && !light) sp = this.goal === 'zone' && this.pi < this.path.length ? .7 : 0; else sp *= hold + this.bold * .4; if (this.goal === 'zone' && this.gi >= 0 && this.pi >= this.path.length) sp = 0;
+      if (sp === 0 && !light) want = Math.atan2(o.p.x - p.x, o.p.z - p.z) + this.side * (d.arc < 3 ? 0 : .14 * S.weak); if (D < 26 && t.reload > 1.4 && !light) { rev = true; sp = .8; want = Math.atan2(o.p.x - p.x, o.p.z - p.z); }
+    }
+    if (d.special === 'siege' && t.siege && (!o || !vis || D > 520) && this.tgtT > 5 && this.pi < this.path.length) { if (t.specCd <= 0) c.special = true; }
+    const ga = Math.atan2(gx - p.x, gz - p.z); let da = wrap((want ?? ga) - p.yaw); if (rev && want === null) da = wrap(ga + Math.PI - p.yaw); let str = clamp(da * 2.6, -1, 1), thr = 0; if (want === null || rev) { const al = Math.abs(da); thr = al > 1.15 && !d.hull.wheeled ? 0 : al > .5 ? .55 : 1; thr *= sp; if (rev) thr = -Math.max(.6, thr); if (d.hull.wheeled && al > 1.9 && !rev) { thr = -.7; str = -str; } } if (sp === 0 && want === null) str = 0; if (sp === 0 && Math.abs(da) < .05) str = 0;
+    // friends in the way
+    for (const q of m.tanks) if (q?.alive && q !== t) { const x = q.p.x - p.x, z = q.p.z - p.z, r = hyp2(x, z); if (r < 13 && thr > 0) { const a = wrap(Math.atan2(x, z) - p.yaw); if (Math.abs(a) < .75) { str = clamp(str - Math.sign(a || 1) * .8, -1, 1); if (r < 9) thr *= q.slot < t.slot ? .15 : .8; } } }
+    const v = hyp2(p.vx, p.vz); if (Math.abs(thr) > .3 && v < .7 && t.p.air < .1 && m.phase === 'live') this.stuck += dt; else this.stuck = Math.max(0, this.stuck - dt * 2); if (this.stuck > 1.5) { this.stuck = 0; this.back = rng.range(.9, 1.9); this.backS = rng.next() < .5 ? 1 : -1; } if (this.back > 0) { this.back -= dt; thr = -1; str = this.backS * .8; if (this.back <= 0) this.route(); }
+    c.brake = false; if (this.back <= 0 && this.coverT <= 0 && thr > 0 && cap < d.vF) { if (v > cap * 1.15 + .5) c.brake = true; else thr = Math.min(thr, Math.max(.2, cap / d.vF)); } c.thr = thr; c.str = str; if (t.siege) { c.thr = 0; }
+    // ---- gunnery
+    c.fire = false; if (o) {
+      if (this.offT <= 0) this.weak(o); const f = o.f, q = this.off, am = d.ammo[t.ammo]; let x = f.ho[0] + f.h[0] * q[0] + f.h[1] * q[1] + f.h[2] * q[2], y = f.ho[1] + f.h[3] * q[0] + f.h[4] * q[1] + f.h[5] * q[2], z = f.ho[2] + f.h[6] * q[0] + f.h[7] * q[1] + f.h[8] * q[2]; const tof = D / am.vel; x += o.p.vx * tof * S.lead; z += o.p.vz * tof * S.lead; const k = Math.min(1, dt * .8); this.ex += (rng.gauss() * S.err - this.ex) * k * .6; this.ey += (rng.gauss() * S.err * .6 - this.ey) * k * .6; const mv = 1 + .5 * sat(hyp2(o.p.vx, o.p.vz) / 12); const e = D * .001 * mv; const rx = Math.cos(Math.atan2(x - p.x, z - p.z)), rz = -Math.sin(Math.atan2(x - p.x, z - p.z)); c.aim[0] = x + rx * this.ex * e; c.aim[1] = y + this.ey * e; c.aim[2] = z + rz * this.ex * e; if (vis) { this.memT = 6; this.mem = [c.aim[0], c.aim[1], c.aim[2]]; }
+      const g = t.f.go, dx = c.aim[0] - g[0], dy = c.aim[1] - g[1], dz = c.aim[2] - g[2], h = hyp2(dx, dz), ap = solveElev(h, dy, am.vel); const by = Math.atan2(t.f.g[2], t.f.g[8]), bp = Math.asin(clamp(t.f.g[5], -1, 1)); const err = Math.hypot(wrap(Math.atan2(dx, dz) - by), ap - bp); const tol = Math.max(.0045, 1.1 / Math.max(20, D)); const ready = vis && this.tgtT > S.react && err < tol && t.reload <= 0; const set = t.bloom < S.settle * (1 + 60 / Math.max(30, D)) * 1.3 || D < 60 || d.mag > 1;
+      if (ready && set && (this.good > .10 || this.tgtT > 6 || rng.next() < .02)) { let ally = false; for (const a of m.tanks) if (a?.alive && a !== t && a.team === t.team) { const ax = a.p.x - g[0], az = a.p.z - g[2], u = (ax * dx + az * dz) / h; if (u > 0 && u < h && Math.abs(ax * dz - az * dx) / h < 2.6) ally = true; } if (!ally) c.fire = true; }
+      if (rng.next() < dt * S.abil) this.abilities(o, D, vis);
+    } else { this.memT -= dt; if (this.memT > 0) { c.aim[0] = this.mem[0]; c.aim[1] = this.mem[1]; c.aim[2] = this.mem[2]; } else { this.idleA = angLerp(this.idleA, Math.sin(m.time() * .35 + t.slot) * .7, dt); const a = p.yaw + this.idleA; c.aim[0] = p.x + Math.sin(a) * 120; c.aim[1] = p.y + 3; c.aim[2] = p.z + Math.cos(a) * 120; } }
+    if (t.repairCd <= 0 && (t.fire > 0 || (m.modMask(t) & 0b1010_0010_0000_0010) !== 0 || m.modState(t, 10) === 2 || m.modState(t, 11) === 2) && rng.next() < dt * (1 + S.abil * 2)) c.repair = true;
+  }
+  private abilities(o: Tank, D: number, vis: boolean) {
+    const { t, rng } = this, d = t.d, c = t.cmd; if (t.hp < d.hp * .4 && t.hurt < 2 && t.smoke > 0 && rng.next() < .7) c.smoke = true; if (t.specCd > 0 || t.spec > 0) return;
+    switch (d.special) { case 'overwatch': case 'surge': if (vis && D < 420) c.special = true; break; case 'bulwark': if (t.hurt < 1.5 && vis) c.special = true; break; case 'ghost': if (t.hp < d.hp * .5 || !vis && D < 300) c.special = true; break; case 'recon': c.special = true; break; case 'sprint': if (t.hurt < 2 || D > 260) c.special = true; break; case 'atgm': if (vis && D > 45 && D < 480 && this.tgtT > 1) c.special = true; break; case 'siege': if (vis && D > 90 && D < 480 && !t.siege && hyp2(t.p.vx, t.p.vz) < 2.5) c.special = true; break; }
+    if (t.supReady && D > 45 && rng.next() < .5) { c.support = true; }
+  }
+}

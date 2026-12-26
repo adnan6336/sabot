@@ -1,0 +1,49 @@
+// SABOT standalone server: serves the game files and hosts up to 60 rooms of 16 players.
+//   node server.mjs            -> http://localhost:8080
+//   PORT=3000 HOST=0.0.0.0 node server.mjs
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
+import { WebSocketServer, WebSocket } from 'ws'; import { CODE, Lobby, Maps, want } from './lobby'; import { C_JSON, jsonMsg, readJson, S_JSON } from '../shared/proto'; import type { Conn, Room } from '../shared/room'; import { BODY, HX, Seat } from './seat';
+const PORT = Number(process.env.PORT || 8080), HOST = process.env.HOST || '0.0.0.0', HERE = path.dirname(fileURLToPath(import.meta.url)), PUB = path.resolve(process.env.PUBLIC || path.join(HERE, 'public'));
+const log = (s: string) => console.log(new Date().toISOString().slice(11, 19), s); const lobby = new Lobby(new Maps(async p => { const b = await fs.promises.readFile(path.join(PUB, 'assets', p)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; }), log);
+const TYPE: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' }; const zip = new Map<string, { t: number; b: Buffer }>();
+const srv = http.createServer(async (req, res) => {
+  const send = (code: number, body: string | Buffer, type = 'text/plain; charset=utf-8', h: Record<string, string | number> = {}) => { res.writeHead(code, { 'content-type': type, 'x-content-type-options': 'nosniff', ...h }); res.end(req.method === 'HEAD' ? undefined : body); };
+  try {
+    const u = new URL(req.url || '/', 'http://x'), x = HX.exec(u.pathname); if (x) return await web(req, res, x, u.searchParams, send); if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'Method not allowed'); if (u.pathname === '/net.json') return send(200, '{"online":true}', 'application/json', { 'cache-control': 'no-store' }); if (u.pathname === '/api/quick') return send(200, JSON.stringify({ code: lobby.quick(want(u.searchParams)) }), 'application/json', { 'cache-control': 'no-store' }); if (u.pathname === '/api/status') return send(200, JSON.stringify(lobby.stats()), 'application/json', { 'cache-control': 'no-store' });
+    let p = decodeURIComponent(u.pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.normalize(path.join(PUB, p)); if (!f.startsWith(PUB + path.sep) && f !== PUB) return send(403, 'Forbidden'); let st: fs.Stats; try { st = await fs.promises.stat(f); } catch { return send(404, 'Not found'); } if (!st.isFile()) return send(404, 'Not found');
+    const ext = path.extname(f).toLowerCase(), tag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`, h: Record<string, string | number> = { etag: tag, 'cache-control': ext === '.html' || ext === '.js' || ext === '.css' ? 'no-cache' : 'public, max-age=86400' }; if (req.headers['if-none-match'] === tag) { res.writeHead(304, h); res.end(); return; }
+    if (/^\.(html|js|css|json|knt|svg)$/.test(ext) && /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) { let z = zip.get(f); if (!z || z.t !== st.mtimeMs) { z = { t: st.mtimeMs, b: await new Promise<Buffer>((ok, no) => fs.readFile(f, (e, b) => e ? no(e) : zlib.gzip(b, { level: 7 }, (e2, r) => e2 ? no(e2) : ok(r)))) }; zip.set(f, z); } return send(200, z.b, TYPE[ext] || 'application/octet-stream', { ...h, 'content-encoding': 'gzip', 'content-length': z.b.length, vary: 'accept-encoding' }); }
+    res.writeHead(200, { 'content-type': TYPE[ext] || 'application/octet-stream', 'content-length': st.size, 'x-content-type-options': 'nosniff', ...h }); if (req.method === 'HEAD') { res.end(); return; } const s = fs.createReadStream(f); s.on('error', () => res.destroy()); s.pipe(res);
+  } catch (e) { log('request failed: ' + (e as Error).message); if (!res.headersSent) send(500, 'Server error'); else res.destroy(); }
+});
+const perIp = new Map<string, number>(), come = (ip: string) => perIp.set(ip, (perIp.get(ip) || 0) + 1), go = (ip: string) => { const n = (perIp.get(ip) || 1) - 1; if (n > 0) perIp.set(ip, n); else perIp.delete(ip); };
+// ---- players without WebSocket (seat.ts)
+const seats = new Map<string, Seat>(); setInterval(() => { for (const s of seats.values()) { s.tick(); if (s.gone) seats.delete(s.id); } }, 1000).unref();
+async function web(req: http.IncomingMessage, res: http.ServerResponse, x: RegExpExecArray, q: URLSearchParams, send: (code: number, body: string | Buffer, type?: string, h?: Record<string, string | number>) => void) {
+  const no = { 'cache-control': 'no-store, no-transform' }, ip = req.socket.remoteAddress || '', n = Number(q.get('n')) | 0; let b = Buffer.alloc(0); req.socket.setNoDelay(true); if (req.method === 'POST') { const l: Buffer[] = []; let z = 0; for await (const c of req) { z += c.length; if (z > BODY) return send(413, 'Too much'); l.push(c as Buffer); } b = Buffer.concat(l); } else if (x[3] !== 's') return send(405, 'Method not allowed');
+  if (!x[2]) { if ((perIp.get(ip) || 0) >= 64) return send(429, 'Too many connections'); come(ip); const s = new Seat(33), v = visitor(s.conn, x[1].toUpperCase(), q, () => !s.gone); s.onmsg = d => void v.msg(d); s.onleave = () => { go(ip); v.gone(); }; seats.set(s.id, s); send(200, JSON.stringify({ id: s.id }), 'application/json', no); void v.msg(new Uint8Array(b).buffer); return; }
+  const s = seats.get(x[2]); if (!s || s.gone) return send(410, 'Gone', undefined, no); const u8 = () => new Uint8Array(b.buffer, b.byteOffset, b.length);
+  if (x[3] === 's') { res.writeHead(200, { 'content-type': 'application/octet-stream', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no', ...no }); const p = { write: (d: Uint8Array) => { if (res.writableLength < 1 << 20) res.write(d); }, end: () => { res.end(); } }; res.on('error', () => { }); res.on('close', () => s.cut(p)); s.stream(p); return; }
+  if (x[3] === 'p') { s.post(Number(q.get('u')) | 0, u8()); const a = await s.poll(n); return send(200, Buffer.from(a.buffer, a.byteOffset, a.length), 'application/octet-stream', { ...no, 'content-length': a.length }); }
+  s.post(n, u8(), q.get('s') === '1'); if (q.get('bye') === '1') { s.leave(); seats.delete(s.id); } send(200, '', undefined, { ...no, 'content-length': 0 });
+}
+const wss = new WebSocketServer({ noServer: true, perMessageDeflate: false, maxPayload: 8192 });
+srv.on('upgrade', (req, sock, head) => {
+  sock.on('error', () => { }); const u = new URL(req.url || '/', 'http://x'), m = /^\/ws\/([A-Z0-9]{4,6})$/i.exec(u.pathname), ip = req.socket.remoteAddress || ''; if (!m || (perIp.get(ip) || 0) >= 64) { sock.end('HTTP/1.1 404 Not Found\r\nconnection: close\r\n\r\n'); return; }
+  wss.handleUpgrade(req, sock, head, ws => { (req.socket as any).setNoDelay?.(true); come(ip); ws.once('close', () => go(ip)); accept(ws, m[1].toUpperCase(), u.searchParams); });
+});
+const live = new WeakMap<WebSocket, boolean>();
+/** what a player says first, whichever way he comes */
+function visitor(conn: Conn, code: string, q: URLSearchParams, here: () => boolean) {
+  let room: Room | null = null, joined = false, busy = false; const say = (m: string, c: number) => { conn.send(jsonMsg(S_JSON, { t: 'err', m })); conn.close(c, m); }; const early = setTimeout(() => { if (!joined) conn.close(4008, 'timeout'); }, 10000);
+  return { msg: async (b: ArrayBuffer) => { if (joined) { room!.message(conn, b); return; } if (busy) return; busy = true; try { if (new Uint8Array(b)[0] !== C_JSON) return conn.close(1002, 'protocol'); const h = readJson(b); if (h?.t !== 'hello') return conn.close(1002, 'protocol'); if (!CODE.test(code)) return say('noroom', 4005); room = await lobby.open(code, want(q)); if (!room) return say('noroom', 4005); if (!here()) return; const p = room.join(conn, h); if (p) { joined = true; clearTimeout(early); log(`${p.name} joined ${code} (${room.count})`); } } catch (e) { log('join failed: ' + (e as Error).message); conn.close(1011, 'server error'); } finally { busy = false; } },
+    gone: () => { clearTimeout(early); if (joined) { joined = false; room!.leave(conn); log(`left ${code} (${room!.count})`); } } };
+}
+function accept(ws: WebSocket, code: string, q: URLSearchParams) {
+  live.set(ws, true); ws.on('pong', () => live.set(ws, true)); const conn: Conn = { send: d => { if (ws.readyState === ws.OPEN && ws.bufferedAmount < 1 << 20) ws.send(d, { binary: true }); }, close: (c, w) => ws.close(c ?? 1000, w) }, v = visitor(conn, code, q, () => ws.readyState === ws.OPEN);
+  ws.on('message', (d: Buffer, bin: boolean) => { if (bin) void v.msg(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) as ArrayBuffer); }); ws.on('close', v.gone); ws.on('error', () => { });
+}
+setInterval(() => { for (const ws of wss.clients) { if (!live.get(ws)) { ws.terminate(); continue; } live.set(ws, false); ws.ping(); } }, 12000).unref();
+let last = performance.now(); setInterval(() => { const n = performance.now(), d = Math.min(.5, (n - last) / 1000); last = n; lobby.tick(d); }, 5);
+srv.on('error', e => { console.error((e as NodeJS.ErrnoException).code === 'EADDRINUSE' ? `Port ${PORT} is already in use. Start with another one: PORT=8081 node server.mjs` : e); process.exit(1); });
+srv.listen(PORT, HOST, () => { console.log(`SABOT Low Poly is running.\n  this computer:  http://localhost:${PORT}`); for (const l of Object.values(os.networkInterfaces())) for (const a of l || []) if (a.family === 'IPv4' && !a.internal) console.log(`  same network:   http://${a.address}:${PORT}`); }); process.on('SIGINT', () => process.exit(0)); process.on('SIGTERM', () => process.exit(0));

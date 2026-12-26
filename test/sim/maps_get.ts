@@ -1,0 +1,1 @@
+import fs from 'fs'; export const get = async (p: string) => { const b = fs.readFileSync('/home/claude/work/soft/public/assets/' + p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };

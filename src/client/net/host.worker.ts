@@ -1,0 +1,3 @@
+import { HostCore } from './link';
+let core: HostCore | null = null; const post = (self as any).postMessage.bind(self);
+self.onmessage = (e: MessageEvent) => { const d = e.data; if (d instanceof ArrayBuffer) { core?.msg(d); return; } if (d.open) { core = new HostCore(d.open, d.base, b => { const c = b.slice().buffer; post(c, [c]); }, d.seed, s => post({ note: s || '-' })); post({ ok: 1 }); core.open(d.h).catch(x => post({ err: String(x?.message || x) })); } else if (d.tell) core?.tell(d.tell); else if (d.dbg) core?.debug(d.dbg); else if (d.again) void core?.again(d.map, d.skill); else if (d.stop) { core?.close(); core = null; } };
