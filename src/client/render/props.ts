@@ -31,6 +31,10 @@ float open(){float c=uCut.y*(1.-smoothstep(uCut.x,uCut.x+1.4,vZ));
 #ifdef SWAY
  vec3 q=vWP-uCam;float r=length(q),k=1.-smoothstep(2.4,5.,r);if(uSee.w>.5){vec3 d=uSee.xyz-uCam;float L=max(length(d),.01);d/=L;float t=dot(q,d);k=max(k,(1.-smoothstep(2.6,4.3,length(q-d*t)))*step(0.,t)*(1.-smoothstep(L*.86,L*1.02,t)));}c=max(c,k);
 #endif
+#ifndef SWAY
+ /* a window the shape of a tank, in whatever stands between it and the eye */
+ if(uSee.w>.5&&c<1.){vec3 q=vWP-uCam,d=uSee.xyz-uCam;float L=max(length(d),.01);d/=L;float t=dot(q,d);if(t>0.&&t<L-1.2){vec3 e=q-d*t;float f=t/L,R=.4+2.5*f;e.y+=1.2*f;e.xz*=.70;c=max(c,(1.-smoothstep(R,R*1.22+.1,length(e)))*(1.-smoothstep(L-2.6,L-1.2,t)));}}
+#endif
  return c;}
 #endif
 void main(){
@@ -94,7 +98,7 @@ export class Props {
     for (let ti = 0; ti < this.types.length; ti++) {
       if (calm && (ti & 1) !== turn) continue; const t = this.types[ti]; for (const b of t.lods) b.begin(); t.open.begin(); const rad = Math.max(t.rad, t.h1 * .5), L1 = (t.tree ? 52 : Math.max(24, rad * 8)) * K, L2 = (t.tree ? 135 : Math.max(80, rad * 22)) * K, F = t.fade * Math.max(1, zoom * .8) * (t.leafy && !t.tree ? .55 + .45 * K : 1), F0 = F * .86, last = t.lods.length - 1;
       for (const i of t.inst) { const o = i * 12, s = d[o + 3]; if (s < .01) continue; const dx = d[o] - p.x, dz = d[o + 2] - p.z, D2 = dx * dx + dz * dz; if (D2 > F * F) continue; const c = this.sph.center.set(d[o], d[o + 1] + (t.h0 + t.h1) * .5 * s, d[o + 2]), D = Math.sqrt(D2), r = this.sph.radius = rad * s * 1.35 + D * slack; if (!this.fr.intersectsSphere(this.sph)) continue;
-        if (D < 60) { let open = cut && !t.leafy && D < rad * s + G.uCut.value.x + 2; if (t.leafy) { if (D < r + 5) open = true; else if (S.w > .5) { const qx = c.x - p.x, qy = c.y - p.y, qz = c.z - p.z, e = Math.min(1, Math.max(0, (qx * sx + qy * sy + qz * sz) / sl)), ex = qx - sx * e, ey = qy - sy * e, ez = qz - sz * e; open = ex * ex + ey * ey + ez * ez < (r + 4) * (r + 4); } } if (open) { t.open.push(d, o); continue; } }
+        if (D < 60) { let open = cut && !t.leafy && D < rad * s + G.uCut.value.x + 2; if (t.leafy) { if (D < r + 5) open = true; else if (S.w > .5) { const qx = c.x - p.x, qy = c.y - p.y, qz = c.z - p.z, e = Math.min(1, Math.max(0, (qx * sx + qy * sy + qz * sz) / sl)), ex = qx - sx * e, ey = qy - sy * e, ez = qz - sz * e; open = ex * ex + ey * ey + ez * ez < (r + 4) * (r + 4); } } else if (!open && S.w > .5 && D2 < sl) { const h = rad * s + 4.2, qx = c.x - p.x, qy = c.y - p.y, qz = c.z - p.z, e = Math.min(1, Math.max(0, (qx * sx + qy * sy + qz * sz) / sl)), ex = qx - sx * e, ey = qy - sy * e, ez = qz - sz * e; open = ex * ex + ey * ey + ez * ez < h * h; } if (open) { t.open.push(d, o); continue; } }
         const l = D < L1 ? 0 : D < L2 ? 1 : 2; t.lods[Math.min(l, last)].push(d, o, D > F0 ? Math.max(.02, 1 - (D - F0) / (F - F0)) : 1); }
       for (const b of t.lods) b.end(); t.open.end();
     }

@@ -26,6 +26,8 @@ export interface Tank {
 }
 export interface Shell { id: number; by: number; team: number; am: Ammo; cal: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; dist: number; lag: number; ox: number; oz: number; guide: number; live: boolean; auto: boolean }
 export interface ZoneState { own: number; prog: number; cap: number; n0: number; n1: number } // own -1/0/1, prog -1..1 (team0 negative)
+/** a smoke screen: how far in front of the tank, radius and seconds of its five clouds, radius and seconds of the one around the tank; on large and on small battlefields */
+export const SCREEN = [[15, 6.5, 14, 5.5, 11], [11, 4.8, 10, 4.8, 8.5]] as const;
 export interface Smoke { x: number; y: number; z: number; r: number; t0: number; t1: number }
 export interface Wreck { slot: number; tank: TankId; x: number; y: number; z: number; yaw: number; pitch: number; roll: number; tur: number; gun: number; t: number; blow: number; cos: number[]; lo: Loadout }
 /** seconds a burnt-out hull stays; between walls it would soon close the lanes */
@@ -159,7 +161,7 @@ export class Match {
       if (t.fire > 0) { t.fire -= DT; if (this.tick % 15 === 0) { const q = this.hurt(t, d.hp * .0075, t.fireBy, 6); if (q > 0) this.events.push({ e: 'fd', s: t.slot, d: q, h: t.hp }); if (!t.alive) continue; } }
       // ammunition change costs half a reload unless already waiting
       if (c.ammo !== t.want && c.ammo >= 0 && c.ammo < d.ammo.length) t.want = c.ammo; if (t.want !== t.ammo) { t.ammo = t.want; const r = this.reloadTime(t) * (d.mag > 1 ? .6 : .5); if (t.reload < r) { t.reload = r; t.reloadMax = Math.max(r, t.reloadMax * 0 + r); } if (d.mag > 1) t.mag = d.mag; }
-      if (c.smoke && t.smoke > 0 && !hold) { c.smoke = false; if (t.smokeCd < 26.5 || t.smoke === d.smoke) { t.smoke--; t.smokeCd = 28; const a = t.p.yaw + t.p.tur; for (let i = -2; i <= 2; i++) { const q = a + i * .42, r = 15; const x = t.p.x + Math.sin(q) * r, z = t.p.z + Math.cos(q) * r; this.smokes.push({ x, y: this.w.height(x, z) + 1.5, z, r: 6.5, t0: now + .5, t1: now + 15 }); } this.smokes.push({ x: t.p.x, y: t.p.y + 1.5, z: t.p.z, r: 5.5, t0: now + .7, t1: now + 12 }); this.events.push({ e: 'smoke', s: t.slot, a: r3(a), x: r2(t.p.x), z: r2(t.p.z) }); } }
+      if (c.smoke && t.smoke > 0 && !hold) { c.smoke = false; if (t.smokeCd < 26.5 || t.smoke === d.smoke) { t.smoke--; t.smokeCd = 28; const a = t.p.yaw + t.p.tur, [far, R, T, r0, T0] = SCREEN[this.w.info.small ? 1 : 0]; for (let i = -2; i <= 2; i++) { const q = a + i * .42; const x = t.p.x + Math.sin(q) * far, z = t.p.z + Math.cos(q) * far; this.smokes.push({ x, y: this.w.height(x, z) + 1.5, z, r: R, t0: now + .5, t1: now + T + 1 }); } this.smokes.push({ x: t.p.x, y: t.p.y + 1.5, z: t.p.z, r: r0, t0: now + .7, t1: now + T0 + 1 }); this.events.push({ e: 'smoke', s: t.slot, a: r3(a), x: r2(t.p.x), z: r2(t.p.z) }); } }
       if (c.repair && t.repairCd <= 0 && !hold) { t.repairCd = d.repairCd; t.fire = 0; for (let i = 0; i < t.mhp.length; i++) { t.mhp[i] = mm[i].hp; t.mfix[i] = 0; } const g = Math.min(d.hp - t.hp, d.hp * .08); t.hp += Math.round(g); this.events.push({ e: 'rep', s: t.slot }); } c.repair = false;
       if (c.special && !hold) { this.special(t); } c.special = false; if (c.support && t.supReady && !hold) { t.supReady = false; t.sup = 0; this.strikes.push({ by: t.slot, team: t.team, x: c.aim[0], z: c.aim[2], t: 2.8, n: 10 }); this.events.push({ e: 'strike', s: t.slot, x: r2(c.aim[0]), z: r2(c.aim[2]) }); } c.support = false;
       // driving

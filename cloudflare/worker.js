@@ -2170,6 +2170,7 @@ var MAX = 16;
 var HIST = 20;
 var newCmd = () => ({ thr: 0, str: 0, brake: false, ay: 0, ap: 0, aim: [0, 0, 100], fire: false, ammo: 0, smoke: false, repair: false, special: false, support: false, seq: 0, view: 0 });
 var newStats = () => ({ kills: 0, deaths: 0, assists: 0, dmg: 0, block: 0, spot: 0, caps: 0, score: 0, shots: 0, hits: 0, pens: 0, streak: 0, best: 0, medals: {}, long: 0 });
+var SCREEN = [[15, 6.5, 14, 5.5, 11], [11, 4.8, 10, 4.8, 8.5]];
 var wreckLife = (mode, small) => mode === "last" ? small ? 28 : 60 : small ? 13 : 22;
 var r2 = (x) => Math.round(x * 100) / 100;
 var r3 = (x) => Math.round(x * 1e3) / 1e3;
@@ -2929,13 +2930,13 @@ var Match = class _Match {
         if (t.smokeCd < 26.5 || t.smoke === d.smoke) {
           t.smoke--;
           t.smokeCd = 28;
-          const a = t.p.yaw + t.p.tur;
+          const a = t.p.yaw + t.p.tur, [far, R, T, r0, T0] = SCREEN[this.w.info.small ? 1 : 0];
           for (let i = -2; i <= 2; i++) {
-            const q = a + i * 0.42, r = 15;
-            const x = t.p.x + Math.sin(q) * r, z = t.p.z + Math.cos(q) * r;
-            this.smokes.push({ x, y: this.w.height(x, z) + 1.5, z, r: 6.5, t0: now + 0.5, t1: now + 15 });
+            const q = a + i * 0.42;
+            const x = t.p.x + Math.sin(q) * far, z = t.p.z + Math.cos(q) * far;
+            this.smokes.push({ x, y: this.w.height(x, z) + 1.5, z, r: R, t0: now + 0.5, t1: now + T + 1 });
           }
-          this.smokes.push({ x: t.p.x, y: t.p.y + 1.5, z: t.p.z, r: 5.5, t0: now + 0.7, t1: now + 12 });
+          this.smokes.push({ x: t.p.x, y: t.p.y + 1.5, z: t.p.z, r: r0, t0: now + 0.7, t1: now + T0 + 1 });
           this.events.push({ e: "smoke", s: t.slot, a: r3(a), x: r2(t.p.x), z: r2(t.p.z) });
         }
       }
