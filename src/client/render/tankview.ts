@@ -75,7 +75,10 @@ export class TankView {
   }
   setLod(l: number) { if (l === this.lod) return; this.lod = l; this.body.geometry = this.model.lods[Math.min(l, 2)]; this.bodyS.geometry = this.model.lods[Math.max(1, Math.min(l, 2))]; if (this.link) { this.link.geometry = this.linkGeo[l > 0 ? 1 : 0]; this.link.visible = this.linkS!.visible = false; } }
   /** far away the tracks are part of the body */
-  show(main: boolean, shadow: boolean) { this.body.visible = main; this.dec.visible = main && this.plain && this.lod < 2; if (this.scars) this.scars.visible = main && this.lod < 2 && this.scarN > 0; if (this.link) this.link.visible = main && this.lod < 2; this.bodyS.visible = shadow; if (this.linkS) this.linkS.visible = shadow && this.lod < 2; }
+  show(main: boolean, shadow: boolean) { this.body.visible = main; this.dec.visible = main && this.plain && this.lod < 2 && !this.faded; if (this.scars) this.scars.visible = main && this.lod < 2 && this.scarN > 0 && !this.faded; if (this.link) this.link.visible = main && this.lod < 2; this.bodyS.visible = shadow; if (this.linkS) this.linkS.visible = shadow && this.lod < 2; }
+  private faded = false;
+  /** 0 = out of sight, 1 = there; in between the picture is made of dots */
+  fade(k: number) { (this.mats.u.uState.value as THREE.Vector4).y = k; const f = k < .999; if (f === this.faded || !this.plain) return; this.faded = f; this.body.material = f ? this.mats.mainF : this.mats.main; if (this.link) this.link.material = f ? this.mats.linkF : this.mats.link; }
   setEmblem(cell: number) { this.mats.u.uCell.value = cell; }
   /** a hit leaves a mark on the plate that lies closest to it; the ninth one covers the oldest */
   scar(node: number, p: number[], size: number) {
@@ -102,5 +105,5 @@ export class TankView {
   /** world position of a point given in a bone's local frame */
   point(bone: number, x: number, y: number, z: number, out: THREE.Vector3) { const b = this.bones, i = bone * 12; return out.set(b[i] * x + b[i + 1] * y + b[i + 2] * z + b[i + 3], b[i + 4] * x + b[i + 5] * y + b[i + 6] * z + b[i + 7], b[i + 8] * x + b[i + 9] * y + b[i + 10] * z + b[i + 11]); }
   dir(bone: number, x: number, y: number, z: number, out: THREE.Vector3) { const b = this.bones, i = bone * 12; return out.set(b[i] * x + b[i + 1] * y + b[i + 2] * z, b[i + 4] * x + b[i + 5] * y + b[i + 6] * z, b[i + 8] * x + b[i + 9] * y + b[i + 10] * z); }
-  dispose() { for (const k in this.alt) { this.alt[k].main.dispose(); this.alt[k].link.dispose(); } const m = this.mats; for (const x of [m.main, m.link, m.shadow, m.linkShadow, m.decal, m.scar]) x.dispose(); for (const g of [...this.linkGeo, ...(this.scars ? [this.scars.geometry] : [])]) { g.index = null; for (const k of ['a0', 'a1', 'a2', 'position']) if (g.getAttribute(k)) g.deleteAttribute(k); g.dispose(); } }
+  dispose() { for (const k in this.alt) { this.alt[k].main.dispose(); this.alt[k].link.dispose(); } const m = this.mats; for (const x of [m.main, m.link, m.mainF, m.linkF, m.shadow, m.linkShadow, m.decal, m.scar]) x.dispose(); for (const g of [...this.linkGeo, ...(this.scars ? [this.scars.geometry] : [])]) { g.index = null; for (const k of ['a0', 'a1', 'a2', 'position']) if (g.getAttribute(k)) g.deleteAttribute(k); g.dispose(); } }
 }

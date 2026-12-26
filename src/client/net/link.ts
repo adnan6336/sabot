@@ -1,7 +1,7 @@
 import { jsonMsg, C_JSON, PROTO, Snap } from '../../shared/proto';
 import type { Mode } from '../../shared/sim';
 import { Room, RoomOpts, Conn } from '../../shared/room';
-import { loadMap, MAPS } from '../../shared/mapdata';
+import { loadMap, SMALL } from '../../shared/mapdata';
 import type { World } from '../../shared/world';
 import { getBin } from '../../shared/packed';
 import { MeshHost } from '../../shared/mesh';
@@ -77,7 +77,7 @@ export class HostCore {
   room: Room; private first = ''; private mesh: MeshHost | null = null; private last = 0; private timer: any = 0; private conn: Conn; private cache = new Map<string, World>();
   constructor(o: SoloOpts, base: string, private out: (b: Uint8Array) => void, seed: number, note?: (patch: string) => void) {
     const load = async (id: string) => { let w = this.cache.get(id); if (!w) { w = (await loadMap(id, p => getBin(base + p, !!o.b64))).world; this.cache.clear(); this.cache.set(id, w); } return w; };
-    const opts: RoomOpts = { code: o.page ? 'PAGE' : 'SOLO', mode: o.mode, maps: [...MAPS], map: o.map, bots: 1, skill: o.skill, fill: o.fill, open: !!o.page, load, seed, solo: !o.page, warm: o.page ? 6 : 4 }; this.room = new Room(opts); this.first = o.first ?? ''; if (o.page && note) this.mesh = new MeshHost(this.room, note); this.conn = { send: d => this.out(d), close: () => { } };
+    const opts: RoomOpts = { code: o.page ? 'PAGE' : 'SOLO', mode: o.mode, maps: [...SMALL], map: o.map, bots: 1, skill: o.skill, fill: o.fill, open: !!o.page, load, seed, solo: !o.page, warm: o.page ? 6 : 4 }; this.room = new Room(opts); this.first = o.first ?? ''; if (o.page && note) this.mesh = new MeshHost(this.room, note); this.conn = { send: d => this.out(d), close: () => { } };
   }
   async open(h: Hello) { await this.room.start(this.first || this.room.o.map); this.room.join(this.conn, { v: PROTO, ...h }); this.last = performance.now(); this.timer = setInterval(() => this.pulse(), 6); }
   private pulse() { const n = performance.now(), d = Math.min(.25, (n - this.last) / 1000); this.last = n; this.room.advance(d); }

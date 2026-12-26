@@ -11,7 +11,7 @@ export const SPECIAL: Record<Special, { name: string; desc: string; dur: number;
   surge: { name: 'Loader surge', desc: 'The autoloader overdrives: 40% faster reload.', dur: 11, cd: 36 },
   bulwark: { name: 'Bulwark', desc: 'Brace for impact: 35% less damage, modules cannot break, slower drive.', dur: 7, cd: 38 },
   ghost: { name: 'Ghost', desc: 'Drop off enemy sensors and the minimap until you fire.', dur: 11, cd: 36 },
-  recon: { name: 'Recon sweep', desc: 'Mast radar reveals every enemy within 320 m to your team.', dur: 7, cd: 34 },
+  recon: { name: 'Recon sweep', desc: 'Mast radar shows your team every enemy around you, even behind walls.', dur: 7, cd: 34 },
   sprint: { name: 'Overboost', desc: 'All power to the wheels: big burst of speed and grip.', dur: 6, cd: 26 },
   atgm: { name: 'Missile', desc: 'Launch a guided top-attack missile. Keep the sight on target.', dur: 0, cd: 13 },
   siege: { name: 'Siege stance', desc: 'Dig in: 28% faster reload, pinpoint accuracy, wider gun arc. You cannot drive.', dur: 60, cd: 3 },

@@ -1,4 +1,4 @@
-import { loadMap, MapData, MAPS } from '../shared/mapdata';
+import { loadMap, MapData, MAPS, SMALL } from '../shared/mapdata';
 import { World } from '../shared/world';
 import { Mode, MODES } from '../shared/sim';
 import { MAX } from '../shared/sim';
@@ -23,7 +23,7 @@ export class Lobby {
   /** the room for a code, opened on demand; null = unknown code, or the server is full */
   async open(code: string, w: Want): Promise<Room | null> {
     const old = this.rooms.get(code); if (old && !old.dead) { old.idle = 0; return old.room; } if (w.join || this.rooms.size >= this.max) return null;
-    const room = new Room({ code, mode: w.mode, maps: [...MAPS], map: w.map, bots: 1, skill: w.skill, fill: MAX, open: w.open, load: id => this.maps.world(id), seed: Math.floor(Math.random() * 2 ** 31) }); const l: Live = { room, w, idle: 0, born: Date.now(), dead: false }; this.rooms.set(code, l); this.log(`room ${code} opened: ${w.mode} ${w.map ?? 'any map'} ${w.open ? 'public' : 'private'}`); try { await room.start(w.map); } catch (e) { this.rooms.delete(code); throw e; } return room;
+    const room = new Room({ code, mode: w.mode, maps: [...SMALL], map: w.map, bots: 1, skill: w.skill, fill: MAX, open: w.open, load: id => this.maps.world(id), seed: Math.floor(Math.random() * 2 ** 31) }); const l: Live = { room, w, idle: 0, born: Date.now(), dead: false }; this.rooms.set(code, l); this.log(`room ${code} opened: ${w.mode} ${w.map ?? 'any map'} ${w.open ? 'public' : 'private'}`); try { await room.start(w.map); } catch (e) { this.rooms.delete(code); throw e; } return room;
   }
   /** run every room; empty ones close after a while */
   tick(sec: number) { for (const [c, l] of this.rooms) { if (!l.room.count) { l.idle += sec; if (l.idle > 45) { l.dead = true; this.rooms.delete(c); this.log(`room ${c} closed`); } continue; } l.idle = 0; try { l.room.advance(sec); } catch (e) { this.log(`room ${c} failed: ${(e as Error)?.stack ?? e}`); for (const p of [...l.room.players]) p.conn.close(1011, 'server error'); l.dead = true; this.rooms.delete(c); } } }

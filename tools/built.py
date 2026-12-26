@@ -473,14 +473,3 @@ def _(m):
 def _(m): rubble(m, 0, 0, 2.5, 24, ('#d98a68', '#c4bbb5', '#ece6de'), 3, .75)
 @thing('rubble_m', 2, 320, shade=.28)
 def _(m): rubble(m, 0, 0, 2.5, 24, (MUD, MUD2, '#f9d9ae'), 8, .75)
-
-if __name__ == '__main__':
-    import sys; pk = Pack(); H = {}; tot = [0, 0, 0]
-    for name, d in REG.items():
-        L = []; r = 0; h0, h1 = 9e9, -9e9
-        for k in range(d['lods']):
-            m = M(k, 1); d['f'](m); near = k == 0; big = name in ('crane', 'ship', 'warehouse', 'column', 'silo', 'watertower', 'mast', 'radar', 'clocktower'); g = m.mesh(rays=36 if near else 20, dist=3.4 if big else 2.2, ground=-1e9 if name in ('bridge', 'ship') else .0, floor=.34); L.append(pk.add(g)); 
-            if k == 0: r = float(np.abs(np.hypot(g['P'][:, 0], g['P'][:, 2])).max()); h0, h1 = float(g['P'][:, 1].min()), float(g['P'][:, 1].max())
-            tot[k] += L[-1][1] // 3
-        H[name] = dict(l=L, r=round(r, 2), h0=round(h0, 2), h1=round(h1, 2), tree=int(d['tree']), leafy=int(d['leafy']), fade=d['fade'], shade=d.get('shade', .3)); print(f"{name:12s} {[x[1] // 3 for x in L]} r {r:.1f} h {h1:.1f}")
-    print('bytes', pk.write(HERE + '/../public/assets/props.low', dict(props=H)), 'corners', pk.nv, 'triangles', tot)

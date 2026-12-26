@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HEAD, LIGHT, VLIGHT } from './glsl';
+import { DITH, HEAD, LIGHT, VLIGHT } from './glsl';
 import { G, raw, U } from './globals';
 import { tex2d, texArray } from './assets';
 
@@ -28,8 +28,12 @@ void main(){int k=int(a0.w+.5),g=k>>4,b;k&=15;vec3 p,n,op;place(p,n,b,op);vec3 w
  if(k==4){e=vec3(1.2,1.05,.72)*(.45+uGlow.x*1.1);c*=.5;md=0.;}
  float bu=uState.x;c=mix(c,vec3(.050,.043,.058)*(1.+.8*fract(op.x*3.1+op.y*5.7+op.z*2.3)),bu*(k==1||k==5?.0:.85));e*=1.-bu;e+=vec3(1.,.28,.05)*bu*uGlow.z*.16*step(.62,fract(op.x*1.7+op.z*2.9+op.y*3.3))*(b<2?1.:0.);
  vP.w=md;vC=vec4(c,ao*(.55+.45*ao));haze(w,vN);vFog.rgb+=e*vFog.a;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);if(g>0&&((uEra>>(g-1))&1)==0)gl_Position=vec4(2.,2.,2.,1.);}`;
-export const TANK_FS = HEAD + LIGHT + /*glsl*/`in vec4 vC,vP; in vec3 vN; out vec4 o; uniform mediump sampler2DArray uCamo,uSkin; uniform vec4 uPal[4],uCamoP,uDirt,uState,uGlow;
-void main(){vec3 N=normalize(vN);if(uThermal>.5){o=heat((.52+.14*uGlow.w)+.30*vC.a*sat(N.y*.4+.6));return;}vec3 c=vC.rgb;
+export const TANK_FS = HEAD + LIGHT + DITH + /*glsl*/`in vec4 vC,vP; in vec3 vN; out vec4 o; uniform mediump sampler2DArray uCamo,uSkin; uniform vec4 uPal[4],uCamoP,uDirt,uState,uGlow;
+void main(){
+#ifdef FADE
+ if(dith()>uState.y)discard;
+#endif
+ vec3 N=normalize(vN);if(uThermal>.5){o=heat((.52+.14*uGlow.w)+.30*vC.a*sat(N.y*.4+.6));return;}vec3 c=vC.rgb;
  if(vP.z>.5){vec3 t;if(uCamoP.z>.5){t=texture(uSkin,vec3(vP.xy,uCamoP.x)).rgb;t*=t;}else{vec3 w=texture(uCamo,vec3(vP.xy,uCamoP.x)).rgb,f=clamp(fwidth(w)*.75,.03,.5);w=smoothstep(.5-f,.5+f,w);t=mix(mix(mix(uPal[0].rgb,uPal[1].rgb,w.r),uPal[2].rgb,w.g),uPal[3].rgb,w.b);}c*=mix(t,vec3(.052,.044,.060),uState.x*.93);}
  c=mix(c,uDirt.rgb,vP.w);o=outc(lit(c,N,vC.a,sunK()));}`;
 const SH_VS = 'precision highp float; precision highp int;' + BODY + /*glsl*/`void main(){vec3 p,n,op;int b,g=int(a0.w+.5)>>4;place(p,n,b,op);gl_Position=projectionMatrix*viewMatrix*vec4(xf(b,p,1.),1.);if(g>0&&((uEra>>(g-1))&1)==0)gl_Position=vec4(2.,2.,2.,1.);}`, SH_FS = 'precision mediump float; out vec4 o; void main(){o=vec4(1.);}';
@@ -49,7 +53,7 @@ export function makeTankMaterials(tex: TankTex, unit: number) {
   const v4 = (n: number) => Array.from({ length: n }, () => new THREE.Vector4());
   const u: U = { ...G, uUnit: { value: unit }, uTopC: topC, uBones: { value: new Float32Array(78 * 4) }, uRest: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uEra: { value: -1 }, uCamo: { value: tex.camo }, uSkin: { value: tex.skin }, uDecal: { value: tex.decal }, uPal: { value: v4(4) }, uCamoP: { value: new THREE.Vector4(0, .16, 0, .6) }, uDirt: { value: new THREE.Vector4(.5, .4, .28, .1) }, uState: { value: new THREE.Vector4() }, uNum: { value: new THREE.Vector4(1, 0, 1, 0) }, uCell: { value: -1 }, uLook: { value: new THREE.Vector4() }, uGlow: { value: new THREE.Vector4(.3, .3, 0, 0) } };
   const off = { polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 3, side: THREE.DoubleSide } as const;
-  return { u, main: raw(TANK_VS, TANK_FS, u), link: raw(TANK_VS, TANK_FS, u, { defines: { LINK: 1 } }), shadow: raw(SH_VS, SH_FS, u, off), linkShadow: raw(SH_VS, SH_FS, u, { ...off, defines: { LINK: 1 } }), decal: raw(DEC_VS, DEC_FS, u, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), scar: raw(SC_VS, SC_FS, u, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }) };
+  return { u, main: raw(TANK_VS, TANK_FS, u), link: raw(TANK_VS, TANK_FS, u, { defines: { LINK: 1 } }), /* the same while a tank comes into sight or goes out of it */ mainF: raw(TANK_VS, TANK_FS, u, { defines: { FADE: 1 } }), linkF: raw(TANK_VS, TANK_FS, u, { defines: { FADE: 1, LINK: 1 } }), shadow: raw(SH_VS, SH_FS, u, off), linkShadow: raw(SH_VS, SH_FS, u, { ...off, defines: { LINK: 1 } }), decal: raw(DEC_VS, DEC_FS, u, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), scar: raw(SC_VS, SC_FS, u, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }) };
 }
 /** garage: armour chart (colours against the chosen gun) and the look inside */
 const AR_FS = (xray: boolean) => HEAD + LIGHT + /*glsl*/`in vec4 vC,vP; in vec3 vN; out vec4 o; uniform sampler2D uPlates; uniform vec4 uAP;

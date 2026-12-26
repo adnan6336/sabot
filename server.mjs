@@ -3876,7 +3876,7 @@ var import_websocket = __toESM(require_websocket(), 1);
 var import_websocket_server = __toESM(require_websocket_server(), 1);
 
 // src/shared/data/colliders.json
-var colliders_default = { jersey: { mat: 2, kill: 6.5, hp: 260, see: 0, boom: 0, col: [[0, 0.5, 0, 1.45, 0.52, 0.34, 0]] }, hedgehog: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.7, 0, 0.75, 0.75, 0.75, 0]] }, sandbags: { mat: 9, kill: 5, hp: 220, see: 0, boom: 0, col: [[0, 0.42, 0, 2.15, 0.45, 0.42, 0]] }, barrel: { mat: 3, kill: 2.5, hp: 30, see: 0, boom: 1, col: [[0, 0.45, 0, 0.28, 0.45, 0.28, 0]] }, crate: { mat: 4, kill: 2, hp: 40, see: 0, boom: 0, col: [[0, 0.55, 0, 0.57, 0.55, 0.57, 0]] }, pole: { mat: 4, kill: 2.6, hp: 160, see: 0, boom: 0, col: [[0, 3, 0, 0.16, 3.4, 0.16, 0]] }, lamp: { mat: 3, kill: 3, hp: 160, see: 0, boom: 0, col: [[0, 3, 0, 0.16, 3.2, 0.16, 0]] }, car: { mat: 3, kill: 4, hp: 200, see: 0, boom: 0, col: [[0, 0.65, 0, 0.92, 0.65, 2.1, 0]] }, car2: { mat: 3, kill: 4, hp: 200, see: 0, boom: 0, col: [[0, 0.65, 0, 0.92, 0.65, 2.1, 0]] }, truck: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.5, 0, 1.2, 1.5, 4, 0]] }, rubble: { mat: 2, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, rubble_m: { mat: 2, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, rock0: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.595, 0, 2.028, 1.02, 1.638, 0]] }, rock1: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.05, 0, 3.276, 1.8, 2.652, 0]] }, rock2: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.28, 0, 1.014, 0.48, 0.858, 0]] }, rock3: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.82, 0, 5.07, 3.12, 3.9, 0]] }, house_a: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.65, 0, 4, 2.2, 3, 0]] }, house_b: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.1, 0, 4.5, 3.65, 3.75, 0], [-5.05, 1.4, 0.8, 0.56, 1.7, 3.6, 0]] }, house_c: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.2, 3.6, 4.4, 1.25, 0.3, 0], [0, 1.2, -3.6, 4.4, 1.25, 0.3, 0], [4.4, 1.2, 0, 0.3, 1.25, 3.6, 0], [-4.4, 1.2, 0, 0.3, 1.25, 3.6, 0]] }, wall_m: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1, 0, 3, 1.2, 0.24, 0]] }, wall_mb: { mat: 1, kill: 7, hp: 420, see: 0, boom: 0, col: [[0, 0.7, 0, 3, 0.75, 0.3, 0]] }, fort_tower: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.8, 0, 3.05, 4.2, 3.05, 0], [0, 3.8, 0, 3.05, 4.2, 3.05, 0.785]] }, fort_wall: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.3, 0, 6, 3.4, 1, 0]] }, fort_gate: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[-3.95, 3.5, 0, 1.25, 4.4, 1.9, 0], [3.95, 3.5, 0, 1.25, 4.4, 1.9, 0], [0, 6.4, 0, 2.7, 0.8, 1.5, 0]] }, tank_big: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 4, 0, 5.55, 4.4, 2.3, 0], [0, 4, 0, 2.3, 4.4, 5.55, 0], [0, 4, 0, 5.55, 4.4, 2.3, 0.785], [0, 4, 0, 2.3, 4.4, 5.55, 0.785]] }, tank_small: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.8, 0, 1.4, 1.9, 3.6, 0]] }, piperack: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-1.6, 2, -5, 0.25, 2.6, 0.25, 0], [1.6, 2, -5, 0.25, 2.6, 0.25, 0], [-1.6, 2, 0, 0.25, 2.6, 0.25, 0], [1.6, 2, 0, 0.25, 2.6, 0.25, 0], [-1.6, 2, 5, 0.25, 2.6, 0.25, 0], [1.6, 2, 5, 0.25, 2.6, 0.25, 0]] }, column: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 8, 0, 1.2, 9, 1.2, 0]] }, pumpjack: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.6, 0, 1.1, 1.8, 3.4, 0]] }, watertower: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[1.556, 2.5, 1.556, 0.18, 3, 0.18, 0], [1.556, 2.5, -1.556, 0.18, 3, 0.18, 0], [-1.556, 2.5, -1.556, 0.18, 3, 0.18, 0], [-1.556, 2.5, 1.556, 0.18, 3, 0.18, 0]] }, radar: { mat: 2, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2, 0, 7, 2.9, 6, 0], [0, 8, 0, 3.8, 5, 3.8, 0]] }, bunker: { mat: 2, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1, 0, 4.7, 1.75, 3.8, 0]] }, hangar: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[5.2, 1.6, 0, 0.55, 2.2, 9, 0], [-5.2, 1.6, 0, 0.55, 2.2, 9, 0], [0, 2.4, -9, 5.2, 2.8, 0.3, 0], [0, 5, 0, 3.6, 0.35, 9, 0], [4.2, 3.7, 0, 0.9, 0.5, 9, 0], [-4.2, 3.7, 0, 0.9, 0.5, 9, 0]] }, cabin: { mat: 4, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2, 0, 3.7, 2.6, 2.95, 0]] }, mast: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 3, 0, 0.9, 3.2, 0.9, 0]] }, fence_w: { mat: 4, kill: 1.5, hp: 40, see: 0, boom: 0, col: [[0, 0.6, 0, 2, 0.6, 0.1, 0]] }, farm_a: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.2, 0, 5.6, 3.7, 3.85, 0]] }, farm_b: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.3, 0, 4.6, 3.8, 3.6, 0]] }, town_a: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 4.6, 0, 5.1, 5.1, 4.6, 0]] }, ruin_b: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.8, 4, 5, 2, 0.3, 0], [0, 1.8, -4, 5, 2, 0.3, 0], [5, 1.8, 0, 0.3, 2, 4, 0], [-5, 1.8, 0, 0.3, 2, 4, 0]] }, barn: { mat: 4, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.7, 0, 7, 3.1, 4.5, 0]] }, clocktower: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 7, 0, 2.7, 8, 2.7, 0]] }, wall_s: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.6, 0, 3, 0.65, 0.33, 0]] }, wall_sb: { mat: 1, kill: 6, hp: 380, see: 0, boom: 0, col: [[0, 0.45, 0, 3, 0.5, 0.35, 0]] }, haybale: { mat: 9, kill: 3.5, hp: 90, see: 0, boom: 0, col: [[0, 0.72, 0, 0.62, 0.72, 0.72, 0]] }, bridge: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-4.25, 1.7, 0, 0.22, 2.1, 16, 0], [4.25, 1.7, 0, 0.22, 2.1, 16, 0]] }, hedge: { mat: 6, kill: 3, hp: 200, see: 1, boom: 0, col: [[0, 0.8, 0, 2.9, 0.85, 0.45, 0]] }, container: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.3, 0, 1.24, 1.3, 3.05, 0]] }, container2: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.6, 0, 1.25, 2.6, 3.06, 0]] }, warehouse: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 4, 0, 15.1, 5, 8.6, 0]] }, crane: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-7, 6, -6.5, 0.7, 7, 1.7, 0], [-7, 6, 6.5, 0.7, 7, 1.7, 0], [7, 6, -6.5, 0.7, 7, 1.7, 0], [7, 6, 6.5, 0.7, 7, 1.7, 0]] }, silo: { mat: 2, kill: 0, hp: 0, see: 1, boom: 0, col: [[-4.4, 7, 0, 1.95, 7.5, 1.95, 0], [0, 7, 0, 1.95, 7.5, 1.95, 0], [4.4, 7, 0, 1.95, 7.5, 1.95, 0]] }, wagon: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.1, 0, 1.45, 2, 5.8, 0]] }, ship: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [] }, bollard: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.35, 0, 0.25, 0.35, 0.25, 0]] }, pallets: { mat: 4, kill: 2, hp: 50, see: 0, boom: 0, col: [[0, 0.4, 0, 0.6, 0.42, 0.6, 0]] }, spruce_a: { mat: 4, kill: 4.4, hp: 150, see: 0, boom: 0, col: [[0, 2.75, 0, 0.26, 3.125, 0.26, 0]] }, spruce_b: { mat: 4, kill: 3.6, hp: 110, see: 0, boom: 0, col: [[0, 1.98, 0, 0.2, 2.25, 0.2, 0]] }, spruce_as: { mat: 4, kill: 4.4, hp: 150, see: 0, boom: 0, col: [[0, 2.75, 0, 0.26, 3.125, 0.26, 0]] }, spruce_bs: { mat: 4, kill: 3.6, hp: 110, see: 0, boom: 0, col: [[0, 1.98, 0, 0.2, 2.25, 0.2, 0]] }, oak_a: { mat: 4, kill: 6.5, hp: 260, see: 0, boom: 0, col: [[0, 2.64, 0, 0.36, 3, 0.36, 0]] }, oak_b: { mat: 4, kill: 4.5, hp: 180, see: 0, boom: 0, col: [[0, 1.98, 0, 0.28, 2.25, 0.28, 0]] }, birch_a: { mat: 4, kill: 4, hp: 120, see: 0, boom: 0, col: [[0, 2.53, 0, 0.2, 2.875, 0.2, 0]] }, birch_b: { mat: 4, kill: 3.2, hp: 100, see: 0, boom: 0, col: [[0, 1.892, 0, 0.17, 2.15, 0.17, 0]] }, palm_a: { mat: 4, kill: 4.5, hp: 130, see: 0, boom: 0, col: [[0, 1.65, 0, 0.22, 1.875, 0.22, 0]] }, palm_b: { mat: 4, kill: 3.8, hp: 110, see: 0, boom: 0, col: [[0, 1.232, 0, 0.2, 1.4, 0.2, 0]] }, bush_g: { mat: 6, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, bush_d: { mat: 6, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, reeds: { mat: 6, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, twigs: { mat: 6, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, deadtree: { mat: 4, kill: 4, hp: 120, see: 0, boom: 0, col: [[0, 1.5, 0, 0.28, 1.8, 0.28, 0]] }, rails: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, gate: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-6.2, 3, 0, 0.6, 4, 0.6, 0], [6.2, 3, 0, 0.6, 4, 0.6, 0]] }, kerb: { mat: 2, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.2, 0, 3, 0.68, 0.27, 0]] } };
+var colliders_default = { jersey: { mat: 2, kill: 6.5, hp: 260, see: 0, boom: 0, col: [[0, 0.5, 0, 1.45, 0.52, 0.34, 0]] }, hedgehog: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.7, 0, 0.75, 0.75, 0.75, 0]] }, sandbags: { mat: 9, kill: 5, hp: 220, see: 0, boom: 0, col: [[0, 0.42, 0, 2.15, 0.45, 0.42, 0]] }, barrel: { mat: 3, kill: 2.5, hp: 30, see: 0, boom: 1, col: [[0, 0.45, 0, 0.28, 0.45, 0.28, 0]] }, crate: { mat: 4, kill: 2, hp: 40, see: 0, boom: 0, col: [[0, 0.55, 0, 0.57, 0.55, 0.57, 0]] }, pole: { mat: 4, kill: 2.6, hp: 160, see: 0, boom: 0, col: [[0, 3, 0, 0.16, 3.4, 0.16, 0]] }, lamp: { mat: 3, kill: 3, hp: 160, see: 0, boom: 0, col: [[0, 3, 0, 0.16, 3.2, 0.16, 0]] }, car: { mat: 3, kill: 4, hp: 200, see: 0, boom: 0, col: [[0, 0.65, 0, 0.92, 0.65, 2.1, 0]] }, car2: { mat: 3, kill: 4, hp: 200, see: 0, boom: 0, col: [[0, 0.65, 0, 0.92, 0.65, 2.1, 0]] }, truck: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.5, 0, 1.2, 1.5, 4, 0]] }, rubble: { mat: 2, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, rubble_m: { mat: 2, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, rock0: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.595, 0, 2.028, 1.02, 1.638, 0]] }, rock1: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.05, 0, 3.276, 1.8, 2.652, 0]] }, rock2: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.28, 0, 1.014, 0.48, 0.858, 0]] }, rock3: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.82, 0, 5.07, 3.12, 3.9, 0]] }, house_a: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.65, 0, 4, 2.2, 3, 0]] }, house_b: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.1, 0, 4.5, 3.65, 3.75, 0], [-5.05, 1.4, 0.8, 0.56, 1.7, 3.6, 0]] }, house_c: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.2, 3.6, 4.4, 1.25, 0.3, 0], [0, 1.2, -3.6, 4.4, 1.25, 0.3, 0], [4.4, 1.2, 0, 0.3, 1.25, 3.6, 0], [-4.4, 1.2, 0, 0.3, 1.25, 3.6, 0]] }, wall_m: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1, 0, 3, 1.2, 0.24, 0]] }, wall_mb: { mat: 1, kill: 7, hp: 420, see: 0, boom: 0, col: [[0, 0.7, 0, 3, 0.75, 0.3, 0]] }, fort_tower: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.8, 0, 3.05, 4.2, 3.05, 0], [0, 3.8, 0, 3.05, 4.2, 3.05, 0.785]] }, fort_wall: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.3, 0, 6, 3.4, 1, 0]] }, fort_gate: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[-3.95, 3.5, 0, 1.25, 4.4, 1.9, 0], [3.95, 3.5, 0, 1.25, 4.4, 1.9, 0], [0, 6.4, 0, 2.7, 0.8, 1.5, 0]] }, tank_big: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 4, 0, 5.55, 4.4, 2.3, 0], [0, 4, 0, 2.3, 4.4, 5.55, 0], [0, 4, 0, 5.55, 4.4, 2.3, 0.785], [0, 4, 0, 2.3, 4.4, 5.55, 0.785]] }, tank_small: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.8, 0, 1.4, 1.9, 3.6, 0]] }, piperack: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-1.6, 2, -5, 0.25, 2.6, 0.25, 0], [1.6, 2, -5, 0.25, 2.6, 0.25, 0], [-1.6, 2, 0, 0.25, 2.6, 0.25, 0], [1.6, 2, 0, 0.25, 2.6, 0.25, 0], [-1.6, 2, 5, 0.25, 2.6, 0.25, 0], [1.6, 2, 5, 0.25, 2.6, 0.25, 0]] }, column: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 8, 0, 1.2, 9, 1.2, 0]] }, pumpjack: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.6, 0, 1.1, 1.8, 3.4, 0]] }, watertower: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[1.556, 2.5, 1.556, 0.18, 3, 0.18, 0], [1.556, 2.5, -1.556, 0.18, 3, 0.18, 0], [-1.556, 2.5, -1.556, 0.18, 3, 0.18, 0], [-1.556, 2.5, 1.556, 0.18, 3, 0.18, 0]] }, radar: { mat: 2, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2, 0, 7, 2.9, 6, 0], [0, 8, 0, 3.8, 5, 3.8, 0]] }, bunker: { mat: 2, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1, 0, 4.7, 1.75, 3.8, 0]] }, hangar: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[5.2, 1.6, 0, 0.55, 2.2, 9, 0], [-5.2, 1.6, 0, 0.55, 2.2, 9, 0], [0, 2.4, -9, 5.2, 2.8, 0.3, 0], [0, 5, 0, 3.6, 0.35, 9, 0], [4.2, 3.7, 0, 0.9, 0.5, 9, 0], [-4.2, 3.7, 0, 0.9, 0.5, 9, 0]] }, cabin: { mat: 4, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2, 0, 3.7, 2.6, 2.95, 0]] }, mast: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 3, 0, 0.9, 3.2, 0.9, 0]] }, fence_w: { mat: 4, kill: 1.5, hp: 40, see: 0, boom: 0, col: [[0, 0.6, 0, 2, 0.6, 0.1, 0]] }, farm_a: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.2, 0, 5.6, 3.7, 3.85, 0]] }, farm_b: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.3, 0, 4.6, 3.8, 3.6, 0]] }, town_a: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 4.6, 0, 5.1, 5.1, 4.6, 0]] }, ruin_b: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.8, 4, 5, 2, 0.3, 0], [0, 1.8, -4, 5, 2, 0.3, 0], [5, 1.8, 0, 0.3, 2, 4, 0], [-5, 1.8, 0, 0.3, 2, 4, 0]] }, barn: { mat: 4, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.7, 0, 7, 3.1, 4.5, 0]] }, clocktower: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 7, 0, 2.7, 8, 2.7, 0]] }, wall_s: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.6, 0, 3, 0.65, 0.33, 0]] }, wall_sb: { mat: 1, kill: 6, hp: 380, see: 0, boom: 0, col: [[0, 0.45, 0, 3, 0.5, 0.35, 0]] }, haybale: { mat: 9, kill: 3.5, hp: 90, see: 0, boom: 0, col: [[0, 0.72, 0, 0.62, 0.72, 0.72, 0]] }, bridge: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-4.25, 1.7, 0, 0.22, 2.1, 16, 0], [4.25, 1.7, 0, 0.22, 2.1, 16, 0]] }, hedge: { mat: 6, kill: 3, hp: 200, see: 1, boom: 0, col: [[0, 0.8, 0, 2.9, 0.85, 0.45, 0]] }, container: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.3, 0, 1.24, 1.3, 3.05, 0]] }, container2: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.6, 0, 1.25, 2.6, 3.06, 0]] }, warehouse: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 4, 0, 15.1, 5, 8.6, 0]] }, crane: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-7, 6, -6.5, 0.7, 7, 1.7, 0], [-7, 6, 6.5, 0.7, 7, 1.7, 0], [7, 6, -6.5, 0.7, 7, 1.7, 0], [7, 6, 6.5, 0.7, 7, 1.7, 0]] }, silo: { mat: 2, kill: 0, hp: 0, see: 1, boom: 0, col: [[-4.4, 7, 0, 1.95, 7.5, 1.95, 0], [0, 7, 0, 1.95, 7.5, 1.95, 0], [4.4, 7, 0, 1.95, 7.5, 1.95, 0]] }, wagon: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.1, 0, 1.45, 2, 5.8, 0]] }, ship: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [] }, bollard: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.35, 0, 0.25, 0.35, 0.25, 0]] }, pallets: { mat: 4, kill: 2, hp: 50, see: 0, boom: 0, col: [[0, 0.4, 0, 0.6, 0.42, 0.6, 0]] }, spruce_a: { mat: 4, kill: 4.4, hp: 150, see: 0, boom: 0, col: [[0, 2.75, 0, 0.26, 3.125, 0.26, 0]] }, spruce_b: { mat: 4, kill: 3.6, hp: 110, see: 0, boom: 0, col: [[0, 1.98, 0, 0.2, 2.25, 0.2, 0]] }, spruce_as: { mat: 4, kill: 4.4, hp: 150, see: 0, boom: 0, col: [[0, 2.75, 0, 0.26, 3.125, 0.26, 0]] }, spruce_bs: { mat: 4, kill: 3.6, hp: 110, see: 0, boom: 0, col: [[0, 1.98, 0, 0.2, 2.25, 0.2, 0]] }, oak_a: { mat: 4, kill: 6.5, hp: 260, see: 0, boom: 0, col: [[0, 2.64, 0, 0.36, 3, 0.36, 0]] }, oak_b: { mat: 4, kill: 4.5, hp: 180, see: 0, boom: 0, col: [[0, 1.98, 0, 0.28, 2.25, 0.28, 0]] }, birch_a: { mat: 4, kill: 4, hp: 120, see: 0, boom: 0, col: [[0, 2.53, 0, 0.2, 2.875, 0.2, 0]] }, birch_b: { mat: 4, kill: 3.2, hp: 100, see: 0, boom: 0, col: [[0, 1.892, 0, 0.17, 2.15, 0.17, 0]] }, palm_a: { mat: 4, kill: 4.5, hp: 130, see: 0, boom: 0, col: [[0, 1.65, 0, 0.22, 1.875, 0.22, 0]] }, palm_b: { mat: 4, kill: 3.8, hp: 110, see: 0, boom: 0, col: [[0, 1.232, 0, 0.2, 1.4, 0.2, 0]] }, bush_g: { mat: 6, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, bush_d: { mat: 6, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, reeds: { mat: 6, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, twigs: { mat: 6, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, deadtree: { mat: 4, kill: 4, hp: 120, see: 0, boom: 0, col: [[0, 1.5, 0, 0.28, 1.8, 0.28, 0]] }, rails: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [] }, gate: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-6.2, 3, 0, 0.6, 4, 0.6, 0], [6.2, 3, 0, 0.6, 4, 0.6, 0]] }, kerb: { mat: 2, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.2, 0, 3, 0.68, 0.27, 0]] }, bk_wall12: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.6, 0, 6, 2, 0.6, 0]] }, bk_wall6: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.6, 0, 3, 2, 0.6, 0]] }, bk_wall3: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.6, 0, 1.5, 2, 0.6, 0]] }, bk_low6: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.45, 0, 3, 0.85, 0.45, 0]] }, bk_low3: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.45, 0, 1.5, 0.85, 0.45, 0]] }, bk_thin: { mat: 1, kill: 3.2, hp: 260, see: 1, boom: 0, col: [[0, 1.1, 0, 3, 1.4, 0.26, 0]] }, bk_pillar: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2, 0, 0.85, 2.4, 0.85, 0]] }, bk_well: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3, 0, 2.1, 3.6, 1.5, 0], [0, 3, 0, 1.5, 3.6, 2.1, 0]] }, bk_house: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.2, 0, 5.5, 3.8, 4, 0]] }, bk_plinth: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.45, 0, 4, 0.9, 2.5, 0]] }, bk_arch: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[-5, 2.4, 0, 1.2, 2.9, 1, 0], [5, 2.4, 0, 1.2, 2.9, 1, 0], [0, 5.9, 0, 6.2, 0.8, 0.9, 0]] }, bk_rampart: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.2, 0, 6, 2.8, 1, 0]] }, bk_drum: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.5, 0, 2.6, 1.9, 1.9, 0], [0, 1.5, 0, 1.9, 1.9, 2.6, 0]] }, bk_heap: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.4, 0, 2.3, 0.95, 1.6, 0]] }, dig_tent: { mat: 6, kill: 1.4, hp: 40, see: 1, boom: 0, col: [[0, 1.4, 0, 2.6, 1.4, 1.9, 0]] }, dig_frame: { mat: 4, kill: 1.6, hp: 50, see: 0, boom: 0, col: [[0, 1.6, 0, 2, 1.7, 0.5, 0]] }, sb_ring: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-7.3, 4, 0, 1.1, 4.8, 9, 0], [7.3, 4, 0, 1.1, 4.8, 9, 0]] }, sb_bow: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 5, -5.5, 7.6, 6, 6.5, 0], [0, 5, 4, 5.6, 6, 4.5, 0], [0, 5.5, 10.5, 2.8, 6.5, 3.5, 0]] }, sb_stern: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 8, 0, 7.6, 12, 6, 0], [0, 5.5, 7.6, 6, 5, 2.4, 0]] }, sb_side12: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.3, 0, 6, 2.8, 0.55, 0]] }, sb_side6: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.3, 0, 3, 2.8, 0.55, 0]] }, sb_cabin: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2, 0, 4.5, 2.6, 3.4, 0]] }, sb_plates: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.45, 0, 3, 0.85, 1.4, 0]] }, sb_screw: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.5, 0, 2.2, 0.85, 2.2, 0], [0, 0.5, 0, 2.2, 0.85, 2.2, 0.785]] }, sb_boiler: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.7, 0, 1.9, 2.1, 4, 0]] }, sb_tin: { mat: 3, kill: 2.2, hp: 120, see: 1, boom: 0, col: [[0, 1.2, 0, 3, 1.45, 0.14, 0]] }, sb_boat: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.8, 0, 2.3, 2.2, 6, 0]] }, sb_ribs: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[-5.2, 2, 0, 0.5, 2.5, 5, 0], [5.2, 2, 0, 0.5, 2.5, 5, 0]] }, sb_anchor: { mat: 3, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.4, 0, 1.5, 0.8, 1.1, 0]] }, qr_big: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.2, 0, 3.4, 2.7, 2.6, 0]] }, qr_mid: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.5, 0, 2.8, 2, 1.9, 0]] }, qr_low: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.45, 0, 3, 0.85, 1.3, 0]] }, qr_stack: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 3.1, 0, 3.4, 3.6, 2.6, 0]] }, qr_wall: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.6, 0, 6, 2.1, 1, 0]] }, qr_slabs: { mat: 1, kill: 3.2, hp: 260, see: 1, boom: 0, col: [[0, 1.15, 0, 3, 1.4, 0.5, 0]] }, qr_digger: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.5, 0, 1.7, 1.9, 3, 0]] }, qr_dumper: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.8, 0, 2, 2.1, 4, 0]] }, qr_hut: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.4, 0, 2.6, 1.7, 1.8, 0]] }, qr_pile: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.4, 0, 2.4, 0.95, 2, 0]] }, qr_kerb: { mat: 1, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.35, 0, 3, 0.75, 0.45, 0]] }, bk_post: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [] }, bk_flag: { mat: 4, kill: 0, hp: 0, see: 0, boom: 0, col: [[0, 0.5, 0, 0.5, 0.6, 0.5, 0]] }, bk_stupa: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [] }, bk_shrine: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 0.4, 0, 2.8, 0.95, 2.1, 0], [0, 1.9, 0, 1.7, 1.2, 1.2, 0]] }, bk_jars: { mat: 1, kill: 1, hp: 10, see: 0, boom: 0, col: [[0, 0.6, 0, 1.2, 0.8, 1, 0]] }, bk_stall: { mat: 4, kill: 1.4, hp: 40, see: 1, boom: 0, col: [[0, 1.2, 0, 2.2, 1.5, 1.3, 0]] }, bk_pier: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [] }, bk_tower: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 4.5, 0, 2, 5, 2, 0]] }, bk_high12: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.6, 0, 6, 3.1, 0.6, 0]] }, bk_high6: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.6, 0, 3, 3.1, 0.6, 0]] }, bk_high3: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 2.6, 0, 1.5, 3.1, 0.6, 0]] }, sb_ring2: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[-7.3, 4, 0, 1.1, 4.8, 9, 0], [7.3, 4, 0, 1.1, 4.8, 9, 0]] }, sb_dhow: { mat: 4, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.4, 0.3, 1.9, 2, 4.8, 0], [0, 2.8, -2.7, 1.2, 1, 1.3, 0]] }, sb_crane: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.8, 0, 2.2, 2.2, 3.4, 0], [0, 3, -2, 1.8, 1.2, 2.2, 0]] }, sb_buoy: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [] }, sb_hut: { mat: 4, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.5, 0, 3.2, 2, 2.2, 0]] }, qr_wall6: { mat: 1, kill: 0, hp: 0, see: 1, boom: 0, col: [[0, 1.6, 0, 3, 2, 1, 0]] }, qr_derrick: { mat: 3, kill: 0, hp: 0, see: 1, boom: 0, col: [] }, qr_drums: { mat: 3, kill: 1.2, hp: 10, see: 0, boom: 0, col: [[0.1, 0.4, 0.25, 0.75, 0.55, 0.65, 0]] } };
 
 // src/shared/math.ts
 var TAU = Math.PI * 2;
@@ -4204,7 +4204,9 @@ var World = class {
 };
 
 // src/shared/mapdata.ts
-var MAPS = ["kharan", "shimshal", "lehrbach", "sabir"];
+var SMALL = ["daro", "gadani", "quarry"];
+var LARGE = ["kharan", "shimshal", "lehrbach", "sabir"];
+var MAPS = [...SMALL, ...LARGE];
 var colliders = colliders_default;
 async function gunzip(b) {
   const u = new Uint8Array(b);
@@ -4262,7 +4264,7 @@ var SPECIAL = {
   surge: { name: "Loader surge", desc: "The autoloader overdrives: 40% faster reload.", dur: 11, cd: 36 },
   bulwark: { name: "Bulwark", desc: "Brace for impact: 35% less damage, modules cannot break, slower drive.", dur: 7, cd: 38 },
   ghost: { name: "Ghost", desc: "Drop off enemy sensors and the minimap until you fire.", dur: 11, cd: 36 },
-  recon: { name: "Recon sweep", desc: "Mast radar reveals every enemy within 320 m to your team.", dur: 7, cd: 34 },
+  recon: { name: "Recon sweep", desc: "Mast radar shows your team every enemy around you, even behind walls.", dur: 7, cd: 34 },
   sprint: { name: "Overboost", desc: "All power to the wheels: big burst of speed and grip.", dur: 6, cd: 26 },
   atgm: { name: "Missile", desc: "Launch a guided top-attack missile. Keep the sight on target.", dur: 0, cd: 13 },
   siege: { name: "Siege stance", desc: "Dig in: 28% faster reload, pinpoint accuracy, wider gun arc. You cannot drive.", dur: 60, cd: 3 }
@@ -4722,7 +4724,8 @@ function stepTank(p, i, d, mob, w2, others, out) {
     let tw;
     if (h.wheeled) {
       const k2 = clamp(Math.abs(v) / 5.2, 0, 1) * (1 - 0.45 * sat(Math.abs(v) / d.vF));
-      tw = str * d.turn * Math.max(k2 * 1.15, Math.abs(v) < 2 ? 0.3 : 0) * (v < -0.3 ? -1 : 1);
+      const q = Math.abs(v), slow = clamp(q / 2.4, 0, 1) * 1.65 * (1 - sat((q - 4) / 5));
+      tw = str * d.turn * Math.max(k2 * 1.15, slow, q < 2 ? 0.3 : 0) * (v < -0.3 ? -1 : 1);
     } else tw = str * d.turn * (1 - 0.42 * sat(Math.abs(v) / d.vF));
     tw *= can ? lerp(0.6, 1, mob.engine) : 0;
     if (i.brake && Math.abs(v) > 5) tw *= 1.35;
@@ -5516,6 +5519,13 @@ function follow(nav, p, d, path2, pi, look, o) {
     const room = Math.max(0, at - 5 - v * 0.12);
     o.v = Math.min(o.v, Math.sqrt(vm * vm + 13 * room));
   }
+  if (nav.w.info.small) {
+    const e = Math.abs(wrap(Math.atan2(q[0] - p.x, q[1] - p.z) - p.yaw));
+    if (e > 0.3) {
+      const R = hyp2(q[0] - p.x, q[1] - p.z) / (2 * Math.sin(Math.min(1.5, e)));
+      o.v = Math.min(o.v, Math.max(2.8, d.turn * 0.85 * R));
+    }
+  }
   return o;
 }
 var BotBrain = class {
@@ -5530,7 +5540,8 @@ var BotBrain = class {
     this.wander = this.rng.range(0.3, 1.6);
     this.bold = this.rng.next();
     this.side = this.rng.next() < 0.5 ? 1 : -1;
-    this.stand = this.rng.range(60, 190);
+    this.small = !!m.w.info.small;
+    this.stand = this.small ? this.rng.range(16, 60) : this.rng.range(60, 190);
   }
   m;
   t;
@@ -5573,6 +5584,8 @@ var BotBrain = class {
   memT = 0;
   mem = [0, 0, 0];
   idleA = 0;
+  small;
+  fired = 0;
   reset() {
     this.path = [];
     this.tgt = -1;
@@ -5599,13 +5612,13 @@ var BotBrain = class {
     const low = hp < 0.3 && this.S.cover > 0.3;
     if (m.mode === "conquest") {
       let b = -1, bs = -1e9;
-      const Z = W2.info.zones;
+      const Z = W2.info.zones, lost = this.small && m.zones.every((z) => z.own === 1 - t.team);
       for (let i = 0; i < Z.length; i++) {
         const z = m.zones[i], q2 = Z[i], D = hyp2(q2.x - t.p.x, q2.z - t.p.z);
         let mates = 0;
         for (const o of m.tanks) if (o && o.alive && o !== t && o.team === t.team && o.brain?.gi === i) mates++;
         const mine = z.own === t.team;
-        let s = -D * 0.01 * (t.d.vF > 19 ? 0.5 : 1) - mates * 1.15 + rng.range(0, 1.6) + (mine ? -2.1 : 1.1) + (mine && z.cap === 1 - t.team ? 3.2 : 0) + (low && mine ? 3 : 0);
+        let s = -D * 0.01 * (t.d.vF > 19 ? 0.5 : 1) + (lost ? Math.min(3, mates) * 0.7 - Math.max(0, mates - 4) : -mates * 1.15) + rng.range(0, 1.6) + (mine ? -2.1 : 1.1) + (mine && z.cap === 1 - t.team ? 3.2 : 0) + (low && mine ? 3 : 0);
         if (s > bs) {
           bs = s;
           b = i;
@@ -5613,6 +5626,26 @@ var BotBrain = class {
       }
       this.gi = b;
       const q = Z[b];
+      if (this.small) {
+        let bx = q.x, bz = q.z, bv = -1e9;
+        for (let i = 0; i < 9; i++) {
+          const a4 = rng.next() * 6.283, r5 = q.r * rng.range(0.2, 0.86), x = q.x + Math.sin(a4) * r5, z = q.z + Math.cos(a4) * r5;
+          if (!this.nav.open(x, z) || this.nav.room(x, z) < 2.4) continue;
+          let v = this.nav.cover[this.nav.idx(x, z)] * (1 + this.S.cover) + rng.next() - hyp2(x - t.p.x, z - t.p.z) * 0.02;
+          for (const o of m.tanks) if (o?.alive && o !== t) {
+            const D = hyp2(o.p.x - x, o.p.z - z);
+            if (D < 11) v -= 2.2;
+          }
+          if (v > bv) {
+            bv = v;
+            bx = x;
+            bz = z;
+          }
+        }
+        this.goal = "zone";
+        this.set(bx, bz);
+        return;
+      }
       const a2 = rng.next() * 6.283, r4 = q.r * rng.range(0.15, 0.8);
       this.goal = "zone";
       this.set(q.x + Math.sin(a2) * r4, q.z + Math.cos(a2) * r4);
@@ -5623,6 +5656,28 @@ var BotBrain = class {
       const a2 = rng.next() * 6.283, r4 = Math.max(10, m.ring.r1 * 0.6) * Math.sqrt(rng.next());
       this.goal = "roam";
       this.set(m.ring.x + Math.sin(a2) * r4, m.ring.z + Math.cos(a2) * r4);
+      return;
+    }
+    if (this.small && !low) {
+      let b = null, bd = 1e9;
+      for (const o of m.tanks) if (o?.alive && o.team !== t.team) {
+        const k = m.known(t, o);
+        if (!k) continue;
+        const D = hyp2(k[0] - t.p.x, k[1] - t.p.z) * rng.range(0.75, 1.35) + (m.time() - k[2]) * 5;
+        if (D < bd) {
+          bd = D;
+          b = k;
+        }
+      }
+      if (b && rng.next() < 0.85) {
+        this.goal = "hunt";
+        const a2 = Math.atan2(t.p.x - b[0], t.p.z - b[1]) + this.side * rng.range(0.3, 1.6), r4 = Math.min(hyp2(b[0] - t.p.x, b[1] - t.p.z) * 0.7, rng.range(8, this.stand));
+        this.set(b[0] + Math.sin(a2) * r4, b[1] + Math.cos(a2) * r4);
+        return;
+      }
+      const L = W2.half * 0.8;
+      this.goal = "roam";
+      this.set(rng.range(-L, L), rng.range(-L, L));
       return;
     }
     let near = null, nd = 1e9;
@@ -5659,8 +5714,23 @@ var BotBrain = class {
     }
     this.m.plans--;
     this.late = false;
-    const o = this.nav.below(t.p.x, t.p.z, t.p.y);
+    const o = this.nav.below(t.p.x, t.p.z, t.p.y), D = this.nav.danger, put = [], n = this.nav.n;
+    if (this.small) {
+      const mark = (x, z, v) => {
+        for (const [a, b] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+          const k = this.nav.idx(x + a, z + b);
+          if (D[k] < v) {
+            D[k] = v;
+            put.push(k);
+          }
+        }
+      };
+      for (const k of this.m.wrecks) mark(k.x, k.z, 7);
+      for (const q of this.m.tanks) if (q?.alive && q !== t && hyp2(q.p.vx, q.p.vz) < 1.5 && (q.team === t.team || t.seen >> q.slot & 1)) mark(q.p.x, q.p.z, 3);
+    }
+    void n;
     this.path = this.nav.path(o ? o[0] : t.p.x, o ? o[1] : t.p.z, this.gx, this.gz, this.rng, this.wander, 0.5 + this.S.cover);
+    for (const k of put) D[k] = 0;
     if (o) this.path.unshift(o);
     this.pi = 0;
     this.repath = 7;
@@ -5735,9 +5805,9 @@ var BotBrain = class {
     const { t, m, rng } = this;
     const ey = o.p.y + 2.1;
     let b = 1e9, ok = false;
-    for (let i = 0; i < 12; i++) {
-      const a = rng.next() * 6.283, r = rng.range(8, 30), x = t.p.x + Math.sin(a) * r, z = t.p.z + Math.cos(a) * r;
-      if (!this.nav.open(x, z)) continue;
+    for (let i = 0; i < (this.small ? 26 : 12); i++) {
+      const a = rng.next() * 6.283, r = this.small ? rng.range(4, 24) : rng.range(8, 30), x = t.p.x + Math.sin(a) * r, z = t.p.z + Math.cos(a) * r;
+      if (!this.nav.open(x, z) || this.small && !this.nav.sweep(t.p.x, t.p.z, x, z, 22)) continue;
       const h = m.w.height(x, z);
       if (!m.w.segment(o.p.x, ey, o.p.z, x, h + 1.3, z, true)) continue;
       const c = r + Math.abs(wrap(a - t.p.yaw - Math.PI)) * 4;
@@ -5791,6 +5861,10 @@ var BotBrain = class {
     } else sp = 0;
     const threat = !!o && vis && D < 420;
     if (hpDrop > d.hp * 0.1 && this.coverT <= 0 && rng.next() < S2.cover * (1.1 - this.bold * 0.5) && o && t.hp < d.hp * 0.75 && this.findCover(o)) this.coverT = rng.range(3.5, 7);
+    if (t.shots !== this.fired) {
+      this.fired = t.shots;
+      if (this.small && o && vis && D < 120 && d.mag === 1 && t.reload > 2 && this.coverT <= 0 && rng.next() < S2.cover * 0.75 && this.findCover(o)) this.coverT = Math.max(1, t.reload - 0.4);
+    }
     if (this.coverT > 0) {
       if (hyp2(this.cx - p.x, this.cz - p.z) > 4) {
         gx = this.cx;
@@ -5807,6 +5881,7 @@ var BotBrain = class {
       else if (near && !light) sp = this.goal === "zone" && this.pi < this.path.length ? 0.7 : 0;
       else sp *= hold + this.bold * 0.4;
       if (this.goal === "zone" && this.gi >= 0 && this.pi >= this.path.length) sp = 0;
+      if (this.small && D < 22 && Math.abs(wrap(Math.atan2(o.p.x - p.x, o.p.z - p.z) - p.yaw)) < 1.1) sp = light ? sp * 0.5 : 0;
       if (sp === 0 && !light) want2 = Math.atan2(o.p.x - p.x, o.p.z - p.z) + this.side * (d.arc < 3 ? 0 : 0.14 * S2.weak);
       if (D < 26 && t.reload > 1.4 && !light) {
         rev = true;
@@ -5835,13 +5910,17 @@ var BotBrain = class {
     if (sp === 0 && Math.abs(da) < 0.05) str = 0;
     for (const q of m.tanks) if (q?.alive && q !== t) {
       const x = q.p.x - p.x, z = q.p.z - p.z, r = hyp2(x, z);
-      if (r < 13 && thr > 0) {
+      if (r < (this.small ? 10.5 : 13) && thr > 0) {
         const a = wrap(Math.atan2(x, z) - p.yaw);
-        if (Math.abs(a) < 0.75) {
+        if (Math.abs(a) < (this.small ? 0.55 : 0.75)) {
           str = clamp(str - Math.sign(a || 1) * 0.8, -1, 1);
           if (r < 9) thr *= q.slot < t.slot ? 0.15 : 0.8;
         }
       }
+    }
+    if (this.small && thr < 0 && this.back <= 0) {
+      const k = d.hull.half[2] + 2.6;
+      if (this.nav.room(p.x - Math.sin(p.yaw) * k, p.z - Math.cos(p.yaw) * k) < 1.7) thr = 0;
     }
     const v = hyp2(p.vx, p.vz);
     if (Math.abs(thr) > 0.3 && v < 0.7 && t.p.air < 0.1 && m.phase === "live") this.stuck += dt;
@@ -5965,6 +6044,7 @@ var MAX = 16;
 var HIST = 20;
 var newCmd = () => ({ thr: 0, str: 0, brake: false, ay: 0, ap: 0, aim: [0, 0, 100], fire: false, ammo: 0, smoke: false, repair: false, special: false, support: false, seq: 0, view: 0 });
 var newStats = () => ({ kills: 0, deaths: 0, assists: 0, dmg: 0, block: 0, spot: 0, caps: 0, score: 0, shots: 0, hits: 0, pens: 0, streak: 0, best: 0, medals: {}, long: 0 });
+var wreckLife = (mode, small) => mode === "last" ? small ? 28 : 60 : small ? 13 : 22;
 var r2 = (x) => Math.round(x * 100) / 100;
 var r3 = (x) => Math.round(x * 1e3) / 1e3;
 var FIX = { engine: 10, trans: 9, fuel: 14, ammo: 14, driver: 11, gunner: 11, commander: 11, breech: 8, ring: 8, optics: 10, trackL: 7, trackR: 7 };
@@ -6289,7 +6369,10 @@ var Match = class _Match {
     if (M2.lives) {
       t.out = true;
       t.dead = 1e9;
-    } else t.dead = t.human ? 6 : 7 + this.rng.next() * 2;
+    } else {
+      const sm = !!this.w.info.small;
+      t.dead = t.human ? sm ? 4.5 : 6 : (sm ? 5 : 7) + this.rng.next() * 2;
+    }
     const a = by >= 0 ? this.tanks[by] : null;
     const foe = !!a && a !== t && a.team !== t.team;
     let as = -1, ad = 0;
@@ -6298,7 +6381,7 @@ var Match = class _Match {
       as = l.by;
     }
     const blow = flags & 1 ? 1 : 0;
-    this.wrecks.push({ slot: t.slot, tank: t.tank, x: t.p.x, y: t.p.y, z: t.p.z, yaw: t.p.yaw, pitch: t.p.pitch, roll: t.p.roll, tur: t.p.tur, gun: t.p.gun, t: this.mode === "last" ? 60 : 22, blow, cos: t.cos, lo: t.lo });
+    this.wrecks.push({ slot: t.slot, tank: t.tank, x: t.p.x, y: t.p.y, z: t.p.z, yaw: t.p.yaw, pitch: t.p.pitch, roll: t.p.roll, tur: t.p.tur, gun: t.p.gun, t: wreckLife(this.mode, !!this.w.info.small), blow, cos: t.cos, lo: t.lo });
     if (this.wrecks.length > 14) this.wrecks.shift();
     this.events.push({ e: "kill", k: foe ? by : -1, v: t.slot, a: as, w: how, f: flags, d: Math.round(dist), p: [r2(t.p.x), r2(t.p.y), r2(t.p.z), r3(t.p.yaw), r3(t.p.pitch), r3(t.p.roll), r3(t.p.tur), r3(t.p.gun)] });
     if (foe && a) {
@@ -6539,7 +6622,17 @@ var Match = class _Match {
   }
   struck(s, t, r, D) {
     const a = this.tanks[s.by];
-    if (a) a.stats.hits++;
+    if (a) {
+      a.stats.hits++;
+      const k = s.by * MAX + t.slot;
+      if (a.team !== t.team) {
+        this.spotT[k] = Math.max(this.spotT[k], this.time() + 1.6);
+        this.shareT[k] = this.spotT[k];
+        this.last[k * 3] = t.p.x;
+        this.last[k * 3 + 1] = t.p.z;
+        this.last[k * 3 + 2] = this.time();
+      }
+    }
     const am2 = s.am, broke = [];
     let dmg = 0;
     const ally = t.team === s.team && t.slot !== s.by;
@@ -6830,7 +6923,7 @@ var Match = class _Match {
     if (d.special === "atgm") this.launch(t);
     if (d.special === "recon") {
       let n = 0;
-      for (const o of this.tanks) if (o && o.alive && o.team !== t.team && hyp2(o.p.x - t.p.x, o.p.z - t.p.z) < 320) n++;
+      for (const o of this.tanks) if (o && o.alive && o.team !== t.team && hyp2(o.p.x - t.p.x, o.p.z - t.p.z) < (this.w.info.small ? 110 : 320)) n++;
       if (n) this.give(t, n * 8, "recon");
     }
     this.events.push({ e: "spec", s: t.slot, k: d.special, on: 1 });
@@ -6879,9 +6972,24 @@ var Match = class _Match {
     return false;
   }
   spotT = new Float32Array(MAX * MAX);
+  /** where and when each tank last had each enemy in sight, and last told its side about him: x, z, time */
+  last = new Float32Array(MAX * MAX * 3).fill(-99);
+  told = new Float32Array(MAX * MAX * 3).fill(-99);
+  /** small fields: how long an enemy has been in sight without a break, and until when the others hear of him. A glimpse through a gap is only for the one who had it */
+  hold = new Float32Array(MAX * MAX);
+  shareT = new Float32Array(MAX * MAX);
+  /** round a corner: bow or stern of one against the middle of the other, and both a third of a second later, so that nobody jumps out of nothing */
+  peek(a, b) {
+    const w2 = this.w, ay = a.p.y + 1.75, by = b.p.y + 1.75, ax2 = a.p.x, az = a.p.z, bx = b.p.x, bz = b.p.z, A = a.d.hull.half[2] * 0.86, B = b.d.hull.half[2] * 0.86, sa = Math.sin(a.p.yaw), ca = Math.cos(a.p.yaw), sb = Math.sin(b.p.yaw), cb = Math.cos(b.p.yaw);
+    if (this.smokeBlock(ax2, ay, az, bx, by, bz)) return false;
+    const free = (x, z, X, Z) => !w2.segment(x, ay, z, X, by, Z, true);
+    if (free(ax2, az, bx + sb * B, bz + cb * B) || free(ax2, az, bx - sb * B, bz - cb * B) || free(ax2 + sa * A, az + ca * A, bx, bz) || free(ax2 - sa * A, az - ca * A, bx, bz)) return true;
+    const ux = ax2 + a.p.vx * 0.35, uz = az + a.p.vz * 0.35, vx = bx + b.p.vx * 0.35, vz = bz + b.p.vz * 0.35;
+    return !w2.segment(ax2, ay, az, ux, ay, uz, true) && !w2.segment(bx, by, bz, vx, by, vz, true) && free(ux, uz, vx, vz);
+  }
   spotting() {
-    const now = this.time(), n = this.tick % 6;
-    for (let i = n; i < MAX; i += 6) {
+    const now = this.time(), small = !!this.w.info.small, near = this.w.info.sense ?? 45, sweep = small ? 110 : 320, every = small ? 3 : 6, n = this.tick % every;
+    for (let i = n; i < MAX; i += every) {
       const a = this.tanks[i];
       if (!a?.alive) continue;
       const mk = this.modMask(a), view = a.d.view * ((mk >> 12 & 3) === 2 ? 0.6 : 1) * ((mk >> 18 & 3) === 2 ? 0.7 : 1);
@@ -6889,18 +6997,30 @@ var Match = class _Match {
         const b = this.tanks[j];
         if (!b?.alive || b.team === a.team) continue;
         const D = hyp2(a.p.x - b.p.x, a.p.z - b.p.z);
-        const recon = a.spec > 0 && a.d.special === "recon" && D < 320;
+        const recon = a.spec > 0 && a.d.special === "recon" && D < sweep;
         let R = view * b.d.sig * (b.loud > 0 ? 1.5 : 1) * (hyp2(b.p.vx, b.p.vz) > 1.5 ? 1 : 0.78) * (b.siege ? 0.7 : 1);
         if (b.ghost) R *= 0.22;
-        if (recon || D < 45 || D < Math.min(R, 560) && this.canSee(a, b)) {
+        if (recon || D < near || D < Math.min(R, 560) && (this.canSee(a, b) || small && D < 90 && this.peek(a, b))) {
           const k = i * MAX + j;
+          if (small) {
+            this.hold[k] += every * DT;
+            if (recon || b.loud > 0 || this.hold[k] > 0.7 && D < 65) {
+              this.shareT[k] = now + (recon ? 3 : 0.9);
+              this.told[k * 3] = b.p.x;
+              this.told[k * 3 + 1] = b.p.z;
+              this.told[k * 3 + 2] = now;
+            }
+          }
           if (this.spotT[k] < now && this.teams && !b.ghost) {
             let known = false;
             for (let q = 0; q < MAX; q++) if (this.tanks[q]?.team === a.team && this.spotT[q * MAX + j] > now - 6) known = true;
             if (!known) this.give(a, 3.5, "");
           }
-          this.spotT[k] = now + (recon ? 3 : 2.4);
-        }
+          this.spotT[k] = now + (recon ? 3 : small ? 0.9 : 2.4);
+          this.last[k * 3] = b.p.x;
+          this.last[k * 3 + 1] = b.p.z;
+          this.last[k * 3 + 2] = now;
+        } else if (small) this.hold[i * MAX + j] = Math.max(0, this.hold[i * MAX + j] - every * DT * 2);
       }
     }
     for (let i = 0; i < MAX; i++) {
@@ -6911,7 +7031,9 @@ var Match = class _Match {
         const b = this.tanks[j];
         if (!b?.alive || b.team === a.team) continue;
         if (this.teams) {
-          for (let q = 0; q < MAX; q++) if (this.tanks[q]?.team === a.team && this.spotT[q * MAX + j] > now) {
+          const T = small ? this.shareT : this.spotT;
+          if (this.spotT[i * MAX + j] > now) m |= 1 << j;
+          else for (let q = 0; q < MAX; q++) if (this.tanks[q]?.team === a.team && T[q * MAX + j] > now) {
             m |= 1 << j;
             break;
           }
@@ -6919,6 +7041,20 @@ var Match = class _Match {
       }
       a.seen = m;
     }
+  }
+  /** the newest place where the side of t has seen o, or null after half a minute */
+  known(t, o) {
+    let b = -1, bt = this.time() - 30, from = this.last;
+    for (let q = 0; q < MAX; q++) {
+      if (q !== t.slot && (!this.teams || this.tanks[q]?.team !== t.team)) continue;
+      const k = (q * MAX + o.slot) * 3, L = q === t.slot || !this.w.info.small ? this.last : this.told;
+      if (L[k + 2] > bt) {
+        bt = L[k + 2];
+        b = k;
+        from = L;
+      }
+    }
+    return b < 0 ? null : [from[b], from[b + 1], bt];
   }
   // ---- objectives ----------------------------------------------------------------------
   rules() {
@@ -6937,7 +7073,7 @@ var Match = class _Match {
         const net = a && b ? 0 : b - a;
         z.cap = net > 0 ? 1 : net < 0 ? 0 : -1;
         if (net) {
-          const sp = (0.085 + 0.035 * (Math.min(4, Math.abs(net)) - 1)) * DT * Math.sign(net);
+          const s1 = net > 0 ? 1 : 0, lag = this.score[1 - s1] - this.score[s1], back = this.w.info.small ? 1 + clamp((lag - 25) / 110, -0.35, 1.2) : 1, sp = (0.085 + 0.035 * (Math.min(4, Math.abs(net)) - 1)) * back * DT * Math.sign(net);
           z.prog = clamp(z.prog + sp, -1, 1);
           if (z.own === 0 && z.prog >= 0 || z.own === 1 && z.prog <= 0) z.own = -1;
           if (z.prog >= 1) z.own = 1;
@@ -6961,8 +7097,9 @@ var Match = class _Match {
       if (this.zT >= 1) {
         this.zT -= 1;
         const o0 = this.zones.filter((z) => z.own === 0).length, o1 = this.zones.filter((z) => z.own === 1).length;
-        if (o0 > o1) this.score[1] -= (o0 - o1) * 0.85;
-        if (o1 > o0) this.score[0] -= (o1 - o0) * 0.85;
+        const most = this.w.info.small ? 2 : 9, k = Math.max(-most, Math.min(most, o0 - o1)) * 0.85;
+        if (k > 0) this.score[1] -= k;
+        else this.score[0] += k;
         this.score[0] = Math.max(0, this.score[0]);
         this.score[1] = Math.max(0, this.score[1]);
       }
@@ -6998,7 +7135,7 @@ var Match = class _Match {
 };
 
 // src/shared/proto.ts
-var PROTO = 7;
+var PROTO = 8;
 var C_INPUT = 1;
 var C_JSON = 2;
 var S_SNAP = 1;
@@ -7678,7 +7815,7 @@ var Lobby = class {
       return old.room;
     }
     if (w2.join || this.rooms.size >= this.max) return null;
-    const room = new Room({ code, mode: w2.mode, maps: [...MAPS], map: w2.map, bots: 1, skill: w2.skill, fill: MAX, open: w2.open, load: (id) => this.maps.world(id), seed: Math.floor(Math.random() * 2 ** 31) });
+    const room = new Room({ code, mode: w2.mode, maps: [...SMALL], map: w2.map, bots: 1, skill: w2.skill, fill: MAX, open: w2.open, load: (id) => this.maps.world(id), seed: Math.floor(Math.random() * 2 ** 31) });
     const l = { room, w: w2, idle: 0, born: Date.now(), dead: false };
     this.rooms.set(code, l);
     this.log(`room ${code} opened: ${w2.mode} ${w2.map ?? "any map"} ${w2.open ? "public" : "private"}`);
@@ -7941,7 +8078,11 @@ var srv = http.createServer(async (req, res) => {
       return send(404, "Not found");
     }
     if (!st.isFile()) return send(404, "Not found");
-    const ext = path.extname(f).toLowerCase(), tag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`, h = { etag: tag, "cache-control": ext === ".html" || ext === ".js" || ext === ".css" ? "no-cache" : "public, max-age=86400" };
+    const ext = path.extname(f).toLowerCase(), tag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`, h = {
+      etag: tag,
+      "cache-control": /\.(webp|png|m4a|mp3|ogg|woff2)$/.test(ext) ? "public, max-age=86400" : "no-cache"
+      /* models, maps and program belong together: always ask whether they changed */
+    };
     if (req.headers["if-none-match"] === tag) {
       res.writeHead(304, h);
       res.end();

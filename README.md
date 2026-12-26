@@ -1,6 +1,6 @@
 # SABOT Low Poly
 
-The tank battle game SABOT in a soft, colourful low-poly world, made to run smoothly on ordinary laptops: eight tanks, four battlefields, four modes, up to 16 players in one battle. Empty seats are filled with bots, and bots are always marked as bots.
+The tank battle game SABOT in a soft, colourful low-poly world, made to run smoothly on ordinary laptops: eight tanks, seven battlefields, four modes, up to 16 players in one battle. Empty seats are filled with bots, and bots are always marked as bots.
 
 ## Play now
 
@@ -70,7 +70,10 @@ The game measures the computer while the first battle loads, picks one of five l
 - Modes and scoring: `src/shared/sim.ts`
 - Bots: `src/shared/bots.ts`
 - Rewards and levels: `src/client/game/profile.ts`
-- Light, sky and colours of each map: `src/client/render/looks.ts`; colours of the ground: `tools/styles.py`
+- Light, sky and colours of each map: `src/client/render/looks.ts`; colours of the ground: `tools/styles.py` (large maps), `tools/grounds.py` (small maps)
+- Small battlefields: every wall, block, pit and ramp stands in `tools/plans.py`, the things themselves are modelled in `tools/arenas.py`. After a change: `python3 tools/props.py` (only when a model changed), `python3 tools/grounds.py daro`, `node test/top.mjs daro`, `python3 tools/minimap.py daro`. `test/sim/run.sh arena daro 2` lets bots play it and prints sight lines, distances and jams; `python3 tools/heat.py daro` draws where they drove and fell
+- Rules that only small maps have (field `small` in the map file): walls hide a tank from everybody who has no line to it, shorter radar, faster return, the side that is behind captures faster: `src/shared/sim.ts`
+- Which maps take turns: `SMALL` and `LARGE` in `src/shared/mapdata.ts`
 - Look of the menus: `public/game.css`
 
 `tools/` and `test/` still contain the folder paths of the machine they were written on, and the tools also need the raw model and picture files, which are not included because of their size.

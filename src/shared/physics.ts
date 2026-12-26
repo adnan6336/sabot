@@ -37,7 +37,7 @@ export function stepTank(p: Phys, i: Input, d: Derived, mob: Mob, w: World, othe
     let ga = -g; if (Math.abs(v) < .35 && thr === 0) ga = Math.abs(g) > trac * .82 ? -Math.sign(g) * (Math.abs(g) - trac * .82) : 0; v += (a + ga * .92) * dt;
     // steering
     let tw: number;
-    if (h.wheeled) { const k = clamp(Math.abs(v) / 5.2, 0, 1) * (1 - .45 * sat(Math.abs(v) / d.vF)); tw = str * d.turn * Math.max(k * 1.15, Math.abs(v) < 2 ? .30 : 0) * (v < -.3 ? -1 : 1); }
+    if (h.wheeled) { const k = clamp(Math.abs(v) / 5.2, 0, 1) * (1 - .45 * sat(Math.abs(v) / d.vF)); /* when slow, the wheels on the inside are braked: it gets round the corners of narrow streets */ const q = Math.abs(v), slow = clamp(q / 2.4, 0, 1) * 1.65 * (1 - sat((q - 4) / 5)); tw = str * d.turn * Math.max(k * 1.15, slow, q < 2 ? .30 : 0) * (v < -.3 ? -1 : 1); }
     else tw = str * d.turn * (1 - .42 * sat(Math.abs(v) / d.vF)); tw *= can ? lerp(.6, 1, mob.engine) : 0; if (i.brake && Math.abs(v) > 5) tw *= 1.35;
     p.w = approach(p.w, tw, d.turn * 4.2 * dt * surf); if (Math.abs(str) > .1) v *= 1 - Math.min(.02, Math.abs(p.w) * .30 * dt * sat(Math.abs(v) / 6));
     const lg = d.grip * surf * (i.brake && Math.abs(v) > 5 ? .42 : 1); lat = approach(lat, 0, lg * dt); const side = GRAV * Math.sin(p.roll); if (Math.abs(side) > trac * .75) lat -= Math.sign(side) * (Math.abs(side) - trac * .75) * dt;

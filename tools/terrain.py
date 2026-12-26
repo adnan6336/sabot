@@ -60,7 +60,8 @@ class Ground:
             m = np.arange(a0 + st / 2, a1, st); A, B = np.meshgrid(m, m); B = B.copy(); A[1::2] += st / 2; p = np.stack([A.ravel(), B.ravel()], 1); p += rng.uniform(-.36, .36, p.shape) * st; d = np.abs(p).max(1); P.append(p[(d > inner) & (d < a1)])
         grid(-s.half - 6, s.half + 6, step_in); grid(-512, 512, step_out, s.half + 6); grid(-770, 770, 26, 512); grid(-1220, 1220, 46, 770); grid(-2050, 2050, 84, 1220); grid(-3200, 3200, 150, 2050)
         b = 3200.; e = np.linspace(-b, b, 23); P.append(np.concatenate([np.stack([e, 0 * e - b], 1), np.stack([e, 0 * e + b], 1), np.stack([0 * e[1:-1] - b, e[1:-1]], 1), np.stack([0 * e[1:-1] + b, e[1:-1]], 1)])); return np.concatenate(P)
-    def build(s, tol, step_in=8.0, step_out=12.0, passes=9, near=1.9):
+    def net(s):
+        """all lines as points and pairs of points"""
         L = [l for l in s.lines]; seg = []; V = []; n = 0
         for l in L: V.append(l); seg += [(n + i, n + i + 1) for i in range(len(l) - 1)]; n += len(l)
         V = np.concatenate(V) if V else np.zeros((0, 2)); seg = np.array(seg, int).reshape(-1, 2)
@@ -68,6 +69,9 @@ class Ground:
             V = np.clip(V, -3200, 3200); t = cKDTree(V); m = np.arange(len(V))
             for a, b in sorted(t.query_pairs(.75)): m[m == m[b]] = m[a]
             u, inv = np.unique(m, return_inverse=True); V = V[u]; seg = inv[seg]; seg = seg[seg[:, 0] != seg[:, 1]]; seg = np.unique(np.sort(seg, 1), axis=0)
+        return V, seg
+    def build(s, tol, step_in=8.0, step_out=12.0, passes=9, near=1.9):
+        V, seg = s.net()
         P = s.scatter(step_in, step_out); 
         if s.points: P = np.concatenate([P] + s.points)
         if len(V): d, _ = cKDTree(V).query(P); P = P[d > near]

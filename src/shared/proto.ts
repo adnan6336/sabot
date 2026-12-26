@@ -2,7 +2,7 @@ import { Match, MAX, Tank, Ev, Cmd } from './sim';
 import { cleanLoadout, TANK_IDS, TankId, SPECIAL } from './tanks';
 import { Phys } from './physics';
 
-export const PROTO = 7, C_INPUT = 1, C_JSON = 2, S_SNAP = 1, S_JSON = 2;
+export const PROTO = 8, C_INPUT = 1, C_JSON = 2, S_SNAP = 1, S_JSON = 2;
 export class W { b = new ArrayBuffer(8192); d = new DataView(this.b); u = new Uint8Array(this.b); o = 0; u8(v: number) { this.d.setUint8(this.o++, v); } i8(v: number) { this.d.setInt8(this.o++, v); } u16(v: number) { this.d.setUint16(this.o, v < 0 ? 0 : v > 65535 ? 65535 : v, true); this.o += 2; } i16(v: number) { this.d.setInt16(this.o, v < -32768 ? -32768 : v > 32767 ? 32767 : v, true); this.o += 2; } u32(v: number) { this.d.setUint32(this.o, v >>> 0, true); this.o += 4; } f32(v: number) { this.d.setFloat32(this.o, v, true); this.o += 4; } need(n: number) { if (this.o + n > this.b.byteLength) { const nb = new ArrayBuffer(Math.max(this.b.byteLength * 2, this.o + n + 64)); new Uint8Array(nb).set(this.u); this.b = nb; this.d = new DataView(nb); this.u = new Uint8Array(nb); } } }
 export class R { d: DataView; o = 0; constructor(public b: ArrayBuffer, off = 0) { this.d = new DataView(b, off); } u8() { return this.d.getUint8(this.o++); } i8() { return this.d.getInt8(this.o++); } u16() { const v = this.d.getUint16(this.o, true); this.o += 2; return v; } i16() { const v = this.d.getInt16(this.o, true); this.o += 2; return v; } u32() { const v = this.d.getUint32(this.o, true); this.o += 4; return v; } f32() { const v = this.d.getFloat32(this.o, true); this.o += 4; return v; } get left() { return this.d.byteLength - this.o; } }
 const TE = new TextEncoder(), TD = new TextDecoder(); export const A16 = 32767 / Math.PI;

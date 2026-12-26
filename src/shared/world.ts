@@ -7,7 +7,7 @@ export interface Deck { x: number; z: number; hx: number; hz: number; c: number;
 export interface Zone { x: number; z: number; r: number; name: string }
 export interface Spawn { x: number; z: number; yaw: number }
 export interface PropInst { t: number; x: number; y: number; z: number; yaw: number; s: number; box: number } // box = first collider or -1
-export interface MapInfo { id: string; name: string; place: string; blurb: string; size: number; hN: number; hMin: number; hMax: number; half: number; water: number; ice?: number; grip: number; surf: Mat; zones: Zone[]; spawns: [Spawn[], Spawn[]]; ffa: Spawn[]; boxes: number[][]; decks: number[][]; props: any; env: any }
+export interface MapInfo { id: string; name: string; place: string; blurb: string; size: number; hN: number; hMin: number; hMax: number; half: number; /** a small battlefield for close fights: walls hide tanks from everybody who has no line to them */ small?: number; /** distance at which a tank is noticed without being seen */ sense?: number; water: number; ice?: number; grip: number; surf: Mat; zones: Zone[]; spawns: [Spawn[], Spawn[]]; ffa: Spawn[]; boxes: number[][]; decks: number[][]; props: any; env: any }
 
 const CELL = 16;
 export class World {
