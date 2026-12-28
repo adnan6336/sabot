@@ -24,7 +24,7 @@ void main(){int k=int(a0.w+.5),g=k>>4,b;k&=15;vec3 p,n,op;place(p,n,b,op);vec3 w
 #else
  float md=uDirt.a*(b>=6?.75:b==0?smoothstep(1.35,.45,op.y):0.);
 #endif
- if(k==3){vec3 V=normalize(uCam-w),R=reflect(-V,vN);float f=.30+.6*pow(1.-max(dot(vN,V),0.),3.);e=(mix(uFogA,uTopC,sat(R.y*1.3+.1))*.9+uSunC*pow(max(dot(R,uSun),0.),30.)*2.)*f;c*=1.-f*.6;md*=.3;}
+ if(k==3){vec3 V=normalize(uCam-w),R=reflect(-V,vN);float f=.30+.6*pow(sat(1.-dot(vN,V)),3.);e=(mix(uFogA,uTopC,sat(R.y*1.3+.1))*.9+uSunC*pow(max(dot(R,uSun),0.),30.)*2.)*f;c*=1.-f*.6;md*=.3;}
  if(k==4){e=vec3(1.2,1.05,.72)*(.45+uGlow.x*1.1);c*=.5;md=0.;}
  float bu=uState.x;c=mix(c,vec3(.050,.043,.058)*(1.+.8*fract(op.x*3.1+op.y*5.7+op.z*2.3)),bu*(k==1||k==5?.0:.85));e*=1.-bu;e+=vec3(1.,.28,.05)*bu*uGlow.z*.16*step(.62,fract(op.x*1.7+op.z*2.9+op.y*3.3))*(b<2?1.:0.);
  vP.w=md;vC=vec4(c,ao*(.55+.45*ao));haze(w,vN);vFog.rgb+=e*vFog.a;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);if(g>0&&((uEra>>(g-1))&1)==0)gl_Position=vec4(2.,2.,2.,1.);}`;
@@ -57,7 +57,7 @@ export function makeTankMaterials(tex: TankTex, unit: number) {
 }
 /** garage: armour chart (colours against the chosen gun) and the look inside */
 const AR_FS = (xray: boolean) => HEAD + LIGHT + /*glsl*/`in vec4 vC,vP; in vec3 vN; out vec4 o; uniform sampler2D uPlates; uniform vec4 uAP;
-${xray ? `void main(){vec3 N=normalize(vN);float d=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(d>.16+.30*pow(1.-abs(N.y),2.)*.5)discard;o=outc(lit(vec3(.55,.66,.82),N,vC.a,1.));}`
+${xray ? `void main(){vec3 N=normalize(vN);float d=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(d>.16+.30*pow(sat(1.-abs(N.y)),2.)*.5)discard;o=outc(lit(vec3(.55,.66,.82),N,vC.a,1.));}`
   : `vec3 ramp(float r){vec3 a=vec3(1.,.30,.22),b=vec3(1.,.72,.25),c=vec3(.42,.80,.42),d=vec3(.24,.62,.86);a*=a;b*=b;c*=c;d*=d;return r<.85?mix(a,b,smoothstep(.55,.85,r)):r<1.05?mix(b,c,smoothstep(.92,1.05,r)):mix(c,d,smoothstep(1.2,2.,r));}
 void main(){vec3 N=normalize(vN);vec4 q=texelFetch(uPlates,ivec2(gl_FragCoord.xy),0);vec3 c=q.a>.5?ramp(q.r/max(1.,uAP.x)):vec3(.42,.44,.52);o=outc(lit(c,N,mix(1.,vC.a,.7),1.));}`}`;
 export function makeArmourMaterials(u: U, x: U, xray: boolean) { const U_ = { ...u, ...x }; return { main: raw(TANK_VS, AR_FS(xray), U_), link: raw(TANK_VS, AR_FS(xray), U_, { defines: { LINK: 1 } }) }; }

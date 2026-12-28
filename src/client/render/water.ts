@@ -14,7 +14,7 @@ void main(){if(uThermal>.5){o=heat(.12);return;}
  float far=smoothstep(60.,300.,vZ);vec3 N=normalize(cross(dFdx(vWP),dFdy(vWP)));if(N.y<0.)N=-N;N=normalize(mix(N,vec3(0,1,0),far));N=normalize(vec3(N.x*3.2,N.y,N.z*3.2));
  float d=deep(vWP.xz),t=uTime;vec3 V=normalize(uCam-vWP);float sh=sunK();
  vec3 c=mix(uW0,uW1,smoothstep(.15,2.2,d));float l=dot(N,uSun);c*=mix(.80,1.12,smoothstep(.25,.95,l+.18));c=c*(uSky*.95+uSunC*(.10+.55*sh)*(.4+.6*max(uSun.y,.3)));
- vec3 R=reflect(-V,N);R.y=abs(R.y);float f=.05+.75*pow(1.-max(dot(N,V),0.),3.2);c=mix(c,air(normalize(R+vec3(0,.04,0))),f*.85);
+ vec3 R=reflect(-V,N);R.y=abs(R.y);float f=.05+.75*pow(sat(1.-dot(N,V)),3.2);c=mix(c,air(normalize(R+vec3(0,.04,0))),f*.85);
  float sp=max(dot(normalize(R),uSun),0.);c+=uSunC*(pow(sp,60.)*.55+smoothstep(.9965,.9990,sp)*.8)*sh;
  float n=vnoise(vWP.xz*.55+vec2(t*.10,-t*.07)),w=.16+.12*sin(t*.9+vWP.x*.21+vWP.z*.17)+.26*(n-.5);float fo=1.-smoothstep(w,w+.05,d);float l2=.62+.16*sin(t*.55+vWP.x*.12-vWP.z*.1)+.5*(n-.5);fo=max(fo,.55*(1.-smoothstep(.045,.075,abs(d-l2))));
  for(int i=0;i<6;i++){vec4 r=uRip[i];if(r.w<=0.)continue;float e=length(vWP.xz-r.xy)+.5*(n-.5),q=fract(e*.30-t*.85);fo=max(fo,sat(r.w*4.)*exp(-max(0.,e-2.)*.24)*(1.-smoothstep(.10,.16,q)));}

@@ -17,7 +17,7 @@ void main(){float k=a0.w;vec3 p=a0.xyz*uUnit;p.y*=iC.w;p*=iA.w;if(k>7.5){float h
 #endif
  vec3 c=a2.rgb*a2.rgb;float ao=a1.w;vWr=.16;vec3 e=vec3(0.);if(k>.5&&k<2.5){c*=iC.rgb;if(k>1.5)vWr=.30;}else c*=.93+.14*fract(iA.x*.37+iA.z*.71);
  if(k>5.5&&k<7.5){vec3 g=a2.rgb*a2.rgb;if(k>6.5)g*=iC.rgb;e=g*1.3;c=g*.06;}
- else if(k>2.5&&k<5.5){vec3 V=normalize(uCam-w),R=reflect(-V,n);float f=.22+.6*pow(1.-max(dot(n,V),0.),3.);vec3 q=mix(uFogA,uTopC,sat(R.y*1.3+.1))*.9+uSunC*pow(max(dot(R,uSun),0.),40.)*1.4;e=q*f;c*=1.-f*.7;if(k>3.5){float o=uNight*step(.22,fract(iA.x*.173+iA.z*.297+a0.x*.0031+a0.y*.0017));e=mix(e,vec3(1.15,.74,.30),o);c*=1.-o*.8;}}
+ else if(k>2.5&&k<5.5){vec3 V=normalize(uCam-w),R=reflect(-V,n);float f=.22+.6*pow(sat(1.-dot(n,V)),3.);vec3 q=mix(uFogA,uTopC,sat(R.y*1.3+.1))*.9+uSunC*pow(max(dot(R,uSun),0.),40.)*1.4;e=q*f;c*=1.-f*.7;if(k>3.5){float o=uNight*step(.22,fract(iA.x*.173+iA.z*.297+a0.x*.0031+a0.y*.0017));e=mix(e,vec3(1.15,.74,.30),o);c*=1.-o*.8;}}
  else c=mix(c,vec3(.96,.97,1.),uSnow*smoothstep(.60,.76,n.y)*step(.38,ao)*(1.-step(1.5,k)*.35));
  vC=vec4(c,ao*(.55+.45*ao));vN=n;haze(w,n);vFog.rgb+=e*vFog.a;vec4 v=viewMatrix*vec4(w,1.);
 #ifdef SEE

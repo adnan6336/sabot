@@ -12,7 +12,7 @@ void main(){
 #endif
  vec3 N=normalize(vN);float g=texture(uAOT,clamp(vG,0.,1.)).r,ao=vC.a*(.5+.5*vC.a)*g;if(uThermal>.5){o=heat(.20+.10*sat(dot(N,uSun))*ao+.05*vC.g);return;}
  vec3 al=vC.rgb;float sh=sunK();vec3 c=lit(al,N,ao,sh);
- if(vK>5.5&&vK<6.5){vec3 V=normalize(uCam-vWP),R=reflect(-V,N);float f=.10+.75*pow(1.-max(V.y,0.),4.);c=mix(c,mix(uFogA_,uSkyT,sat(R.y*1.4))*.92,f*ao)+uSunC*pow(max(dot(R,uSun),0.),90.)*.9*sh;}
+ if(vK>5.5&&vK<6.5){vec3 V=normalize(uCam-vWP),R=reflect(-V,N);float f=.10+.75*pow(sat(1.-V.y),4.);c=mix(c,mix(uFogA_,uSkyT,sat(R.y*1.4))*.92,f*ao)+uSunC*pow(max(dot(R,uSun),0.),90.)*.9*sh;}
  o=outc(c);}`;
 const SFS = HEAD + 'out vec4 o; void main(){o=vec4(1.);}';
 const SVS = 'precision highp float; in vec3 a0; uniform mat4 viewMatrix,projectionMatrix; void main(){gl_Position=projectionMatrix*viewMatrix*vec4(a0*vec3(.1,.03125,.1),1.);}';
