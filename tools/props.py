@@ -1,7 +1,7 @@
 """writes all things that stand around (nature.py, built.py, arenas.py) into public/assets/props.low:  python3 props.py [name part ...]  (with names: only prints their size)"""
-import sys; from built import *; import arenas
+import sys; from built import *; import arenas, space
 pk = Pack(); H = {}; tot = [0, 0, 0]; only = sys.argv[1:]
-BIG = ('crane', 'ship', 'warehouse', 'column', 'silo', 'watertower', 'mast', 'radar', 'clocktower', 'sb_ring', 'sb_ring2', 'sb_bow', 'sb_stern', 'bk_stupa', 'qr_derrick')
+BIG = ('mb_rocket', 'mb_dish', 'ar_stand', 'ar_light', 'ar_ring', 'ar_goal', 'crane', 'ship', 'warehouse', 'column', 'silo', 'watertower', 'mast', 'radar', 'clocktower', 'sb_ring', 'sb_ring2', 'sb_bow', 'sb_stern', 'bk_stupa', 'qr_derrick')
 for name, d in REG.items():
     if only and not any(o in name for o in only): continue
     L = []; r = 0; h0, h1 = 9e9, -9e9

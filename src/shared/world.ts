@@ -7,13 +7,13 @@ export interface Deck { x: number; z: number; hx: number; hz: number; c: number;
 export interface Zone { x: number; z: number; r: number; name: string }
 export interface Spawn { x: number; z: number; yaw: number }
 export interface PropInst { t: number; x: number; y: number; z: number; yaw: number; s: number; box: number } // box = first collider or -1
-export interface MapInfo { id: string; name: string; place: string; blurb: string; size: number; hN: number; hMin: number; hMax: number; half: number; /** a small battlefield for close fights: walls hide tanks from everybody who has no line to them */ small?: number; /** distance at which a tank is noticed without being seen */ sense?: number; water: number; ice?: number; grip: number; surf: Mat; zones: Zone[]; spawns: [Spawn[], Spawn[]]; ffa: Spawn[]; boxes: number[][]; decks: number[][]; props: any; env: any }
+export interface MapInfo { id: string; name: string; place: string; blurb: string; size: number; hN: number; hMin: number; hMax: number; half: number; /** a small battlefield for close fights: walls hide tanks from everybody who has no line to them */ small?: number; /** distance at which a tank is noticed without being seen */ sense?: number; water: number; ice?: number; grip: number; surf: Mat; zones: Zone[]; spawns: [Spawn[], Spawn[]]; ffa: Spawn[]; boxes: number[][]; decks: number[][]; props: any; env: any; /** places where crates appear */ pads?: number[][]; /** gravity, 1 = earth */ g?: number; /** launch pads: where they are and where they throw to */ jumps?: number[][]; /** football: distance of the two goals from the middle, half width, height */ goals?: { z: number; hw: number; h: number; /** half width of the pitch */ w: number } }
 
 const CELL = 16;
 export class World {
-  N: number; size: number; h: Float32Array; inv: number; half: number; boxes: Box[] = []; decks: Deck[] = []; alive: Uint8Array; hp: Float32Array; private grid: Int32Array[]; private gN: number; private stamp: Uint32Array; private tick = 0; water: number; ice: number; grip: number; surf: Mat;
+  N: number; size: number; h: Float32Array; inv: number; half: number; boxes: Box[] = []; decks: Deck[] = []; alive: Uint8Array; hp: Float32Array; private grid: Int32Array[]; private gN: number; private stamp: Uint32Array; private tick = 0; water: number; ice: number; grip: number; surf: Mat; g: number; jumps: number[][];
   constructor(public info: MapInfo, heights: Float32Array) {
-    this.N = info.hN; this.size = info.size; this.h = heights; this.inv = (this.N - 1) / this.size; this.half = info.half; this.water = info.water; this.ice = info.ice ?? -999; this.grip = info.grip; this.surf = info.surf;
+    this.N = info.hN; this.size = info.size; this.h = heights; this.inv = (this.N - 1) / this.size; this.half = info.half; this.water = info.water; this.ice = info.ice ?? -999; this.grip = info.grip; this.surf = info.surf; this.g = info.g ?? 1; this.jumps = info.jumps ?? [];
     for (const b of info.boxes) this.boxes.push({ x: b[0], y: b[1], z: b[2], hx: b[3], hy: b[4], hz: b[5], c: Math.cos(b[6]), s: Math.sin(b[6]), mat: b[7], prop: b[8], kill: b[9], hp: b[10], see: !!(b[11] & 1) });
     for (const d of info.decks) this.decks.push({ x: d[0], z: d[1], hx: d[2], hz: d[3], c: Math.cos(d[4]), s: Math.sin(d[4]), y0: d[5], y1: d[6] });
     this.alive = new Uint8Array(this.boxes.length).fill(1); this.hp = Float32Array.from(this.boxes.map(b => b.hp)); this.stamp = new Uint32Array(this.boxes.length);
@@ -61,6 +61,8 @@ export class World {
     }
     H.t = best; return best <= 1;
   }
+  /** where along the way the ground is hit, 0..1, or 2: for beams that go through everything built */
+  soil(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number { const dx = bx - ax, dy = by - ay, dz = bz - az, n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dz * dz) / 1.6)); for (let i = 1; i <= n; i++) { const t = i / n; if (ay + dy * t < this.height(ax + dx * t, az + dz * t)) return t; } return 2; }
   /** where along the way the first solid box stands, 0..1, or 2 (ground and bridges do not count) */
   walls(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number {
     const dx = bx - ax, dy = by - ay, dz = bz - az, n = this.gN, T = ++this.tick, cells = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / (CELL * .5))), lo = Math.min(ay, by), top = Math.max(ay, by); let lc = -1, best = 1.0001;

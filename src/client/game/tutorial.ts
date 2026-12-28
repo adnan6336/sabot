@@ -1,8 +1,12 @@
 import type { Battle } from './battle';
 import { C } from './hud';
+import { h, Kid } from '../ui/dom';
+import type { Act } from './input';
 import { hyp2 } from '../../shared/math';
+import { K, TECH } from '../../shared/tech';
+import { SPECIAL } from '../../shared/tanks';
 /** proving ground lessons: each step waits for the player to do the thing */
-interface Step { say: (b: Battle) => string; on?: (b: Battle) => void; ok: (b: Battle, t: number) => boolean }
+interface Step { say: (b: Battle) => Kid; on?: (b: Battle) => void; ok: (b: Battle, t: number) => boolean }
 export class Tutorial {
   private i = -1; private t = 0; private mark = 0; private dist = 0; private px = 0; private pz = 0; done = false; private hits = 0; private pens = 0; private x = 0; private z = 0; private yaw = 0;
   constructor(private b: Battle, private finish: () => void, private free: boolean) { }
@@ -16,21 +20,29 @@ export class Tutorial {
   private dummies(l: [number, number, string, number][]) { this.b.session.json({ t: 'dummy', k: l.map(([f, s, k, y]) => { const [x, z] = this.at(f, s); return { k, x, z, yaw: this.yaw + y, lo: [0, 0, 0, 1] }; }) }); }
   private tx = 0; private tz = 0;
   /** put up the target of this step and mark it on the map */
-  private target(b: Battle) { const ram = this.i === 3, f = ram ? 85 : 95, l = ram ? 6 : 0; this.lane(b, f, l); this.dummies([[f, l, ram ? 'rampart' : 'kestrel', ram ? Math.PI : 1.57]]); [this.tx, this.tz] = this.at(f, l); b.hud.mark(this.tx, this.tz, C.foe, 'Target', 77, 30); }
+  private target(b: Battle) { const ram = this.i === 2, f = ram ? 85 : 95, l = ram ? 6 : 0; this.lane(b, f, l); this.dummies([[f, l, ram ? 'rampart' : 'kestrel', ram ? Math.PI : 1.57]]); [this.tx, this.tz] = this.at(f, l); b.hud.mark(this.tx, this.tz, C.foe, 'Target', 77, 30); }
   /** shot to pieces too early, or out of reach for the gun from where the player waits: put up another one */
   private hid = 0;
-  private stale(b: Battle, still: boolean, dt: number) { if (this.i < 1 || this.i > 3 || this.t < 3) return false; const p = b.session.mine!.p, e = b.session.ents.find(q => q?.alive && b.foe(q)); if (!e || hyp2(e.p.x - this.tx, e.p.z - this.tz) > 25) return true; this.hid = b.vis(e.slot) ? 0 : this.hid + dt; /* driven off: it comes along */ if (hyp2(e.p.x - p.x, e.p.z - p.z) > 190 || this.hid > 12) { this.hid = 0; return true; } return this.i < 3 && this.t > 18 && !this.hits && still; }
+  private stale(b: Battle, still: boolean, dt: number) { if (this.i < 1 || this.i > 3 || this.t < 3) return false; const p = b.session.mine!.p, e = b.session.ents.find(q => q?.alive && b.foe(q)); if (!e || hyp2(e.p.x - this.tx, e.p.z - this.tz) > 25) return true; this.hid = b.vis(e.slot) ? 0 : this.hid + dt; /* driven off: it comes along */ if (hyp2(e.p.x - p.x, e.p.z - p.z) > 190 || this.hid > 12) { this.hid = 0; return true; } return this.i === 1 && this.t > 18 && !this.hits && still; }
+  /** hand out what a crate would hold, again whenever it is used up */
+  private hand(k: K) { this.b.session.json({ t: 'tech', k }); this.held = k; this.uses = TECH[k].n; }
+  private held = 0; private uses = 0; private flown = false;
+  private used(b: Battle) { const o = b.session.own; return !!o && this.t > 1.2 && (o.tech !== this.held || o.techN < this.uses); }
+  private key(...a: Act[]): Kid { return a.map(q => h('kbd', this.b.hud.bind(this.b, q))); }
+  private tap(a: Act, touch: string): Kid { return this.b.input.mode === 'touch' ? touch : this.key(a); }
   private steps: Step[] = [
-    { say: b => `Move with ${b.input.mode === 'touch' ? 'the left stick' : b.input.mode === 'pad' ? 'the left stick' : 'W A S D'}. Look around with ${b.input.mode === 'mouse' ? 'the mouse' : 'the right side'}. Drive 40 m.`, ok: () => this.dist > 40 },
-    { say: b => `The turret follows your view. The ring is where the gun really points; a small ring means an accurate shot. Hit the tank ahead with ${b.hud.bind(b, 'fire') || 'the fire button'}.`, on: b => { this.hits = 0; this.target(b); }, ok: () => this.hits > 0 },
-    { say: b => `Use the gunner sight for longer shots: ${b.hud.bind(b, 'sight')}. The wheel changes magnification. Hit it again through the sight.`, on: () => { this.hits = 0; }, ok: b => this.hits > 0 && b.scope > .5 },
-    { say: () => 'This Rampart faces you with its thickest plates. The words under the crosshair tell you if a shot will go through. Drive around it and hit the side or the rear.', on: b => { this.pens = 0; this.target(b); }, ok: () => this.pens > 0 },
-    { say: b => `Shaped charge goes deeper but reactive armour and side skirts stop it. High explosive hurts light vehicles and breaks tracks. Switch ammunition with ${b.hud.bind(b, 'ammo2')}.`, ok: b => (b.session.own?.ammo ?? 0) > 0 },
-    { say: b => `Under fire, ${b.hud.bind(b, 'smoke')} hides you in smoke and breaks their aim. Try it.`, on: () => { this.mark = this.b.session.own?.smoke ?? 0; }, ok: b => (b.session.own?.smoke ?? 9) < this.mark },
-    { say: b => `${b.hud.bind(b, 'repair')} repairs tracks, engine and gun and puts out fires. ${b.hud.bind(b, 'special')} uses this vehicle's special ability. Use the ability now.`, ok: b => (b.session.own?.spec ?? 0) > 0 || (b.session.own?.specCd ?? 0) > 0 },
-    { say: () => 'That is all you need. In battle: angle your hull, shoot from behind cover, keep moving after each shot. Press Esc to leave, or stay and practise.', on: b => { this.done = true; this.finish(); this.lane(b, 120, 0); this.range(); }, ok: () => false },
+    { say: b => [b.input.mode === 'touch' || b.input.mode === 'pad' ? 'Drive with the left stick' : [this.key('fwd', 'left', 'back', 'right'), ' drive'], `, ${b.input.mode === 'mouse' ? 'the mouse' : 'the right side'} looks around. Drive a few metres.`], ok: () => this.dist > 22 },
+    { say: () => ['The turret follows your view, and the ring shows where the shell can land. Wait until it is small, then hit the tank ahead. ', this.tap('fire', 'The big round button'), ' fires.'], on: b => { this.hits = 0; this.target(b); }, ok: () => this.hits > 0 },
+    { say: () => 'This Rampart shows you its thickest plates. The words under the crosshair tell you whether a shot goes through. Drive around it and hit the side or the back.', on: b => { this.pens = 0; this.target(b); }, ok: () => this.pens > 0 },
+    { say: () => ['Now something from a glowing crate: the railgun. Its beam goes through walls and tanks. Look at the target and press ', this.tap('tech', 'the big slot at the bottom'), '.'], on: b => { this.target(b); this.hand(K.Rail); }, ok: b => this.used(b) },
+    { say: () => ['Jump jets: look at a place some metres away and press ', this.tap('tech', 'the big slot'), '. You land there, also behind a wall or on top of an enemy.'], on: () => { this.flown = false; this.hand(K.Jump); }, ok: b => { if ((b.session.mine?.p.lt ?? 0) > 0) this.flown = true; return this.flown && (b.session.mine?.p.lt ?? 0) <= 0; } },
+    { say: b => [this.tap('special', 'The first small button'), ` is what only this tank can do: ${SPECIAL[b.session.mine!.d.special].name.toLowerCase()}. `, this.tap('smoke', 'The cloud'), ' hides you in smoke, ', this.tap('repair', 'the spanner'), ' repairs broken parts. Try the smoke now.'], on: b => { this.mark = b.session.own?.smoke ?? 0; }, ok: b => (b.session.own?.smoke ?? 9) < this.mark },
+    { say: b => ['That is all you need. ', b.input.mode === 'touch' ? 'The button ? ' : [this.key('help'), ' '], 'explains the whole screen, and here it also lets you try all twelve weapons and gadgets. ', b.input.mode === 'touch' ? '' : [this.key('menu'), ' leaves.']], on: b => { this.done = true; this.finish(); this.lane(b, 120, 0); this.range(); }, ok: () => false },
   ];
   private range() { this.dummies([[80, -30, 'warden', 3.14], [120, 0, 'borzoi', 2.6], [160, 34, 'specter', 1.57], [210, -40, 'halberd', 3.14], [250, 20, 'jackal', 0], [110, 52, 'viper', 1.2]]); }
   onHit(pen: boolean) { this.hits++; if (pen) this.pens++; }
-  update(dt: number) { const b = this.b, m = b.session.mine; if (!m?.alive) return; if (this.i < 0) { this.i = 0; this.px = m.p.x; this.pz = m.p.z; if (this.free) { this.i = this.steps.length - 1; this.done = true; this.lane(b, 120, 0); this.range(); b.hud.setHint('Proving ground: every plate behaves as in battle. Esc to leave.'); return; } b.hud.setHint(this.steps[0].say(b)); } this.t += dt; const d = hyp2(m.p.x - this.px, m.p.z - this.pz); if (d > .5) { this.dist += d; this.px = m.p.x; this.pz = m.p.z; } const s = this.steps[this.i]; if (this.stale(b, hyp2(m.p.vx, m.p.vz) < 1, dt)) { this.t = 1; this.target(b); } if (!this.done && s && this.t > .8 && s.ok(b, this.t)) { b.audio.ui('zone_good'); this.i++; this.t = 0; const n = this.steps[this.i]; if (n) { b.hud.setHint(n.say(b)); n.on?.(b); } } }
+  update(dt: number) { const b = this.b, m = b.session.mine; if (!m?.alive) return; if (this.i < 0) { this.i = 0; this.px = m.p.x; this.pz = m.p.z; if (this.free) { this.i = this.steps.length - 1; this.done = true; this.lane(b, 120, 0); this.range(); b.hud.setHint(this.steps[this.i].say(b)); return; } b.hud.setHint(this.steps[0].say(b), 0, this.steps.length); } this.t += dt; const d = hyp2(m.p.x - this.px, m.p.z - this.pz); if (d > .5) { this.dist += d; this.px = m.p.x; this.pz = m.p.z; } const s = this.steps[this.i]; if (this.stale(b, hyp2(m.p.vx, m.p.vz) < 1, dt)) { this.t = 1; this.target(b); } if (!this.done && s && this.t > .8 && s.ok(b, this.t)) { b.audio.ui('zone_good'); this.i++; this.t = 0; this.show(); this.steps[this.i]?.on?.(b); }
+    /* once all is done the last hint makes room */ if (this.done && this.t > 16 && this.t < 900) { this.t = 1000; b.hud.setHint(''); } }
+  /** the hint again, after the help was open */
+  show() { const n = this.steps[this.i]; if (n && !(this.done && this.t > 16)) this.b.hud.setHint(n.say(this.b), this.i, this.steps.length); }
 }

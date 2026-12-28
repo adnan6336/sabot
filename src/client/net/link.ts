@@ -1,15 +1,16 @@
 import { jsonMsg, C_JSON, PROTO, Snap } from '../../shared/proto';
 import type { Mode } from '../../shared/sim';
 import { Room, RoomOpts, Conn } from '../../shared/room';
-import { loadMap, SMALL } from '../../shared/mapdata';
+import { loadMap } from '../../shared/mapdata';
+import { fits, turns } from '../../shared/places';
 import type { World } from '../../shared/world';
 import { getBin } from '../../shared/packed';
 import { MeshHost } from '../../shared/mesh';
 
 declare const DEV: boolean;
 export interface Hello { pid: string; name: string; tank: string; lo: number[]; cos: number[]; lvl: number }
-export interface Link { send(b: ArrayBuffer | Uint8Array): void; close(): void; onmsg: ((b: ArrayBuffer) => void) | null; onclose: ((code: number, why: string) => void) | null; onsnap?: ((s: Snap) => void) | null; solo: boolean; /** steps between two pictures of the battle */ gap?: number; /** played with the people on the same claude.ai page */ page?: boolean; /** how the messages travel, for the report */ via?: string; again?(map?: string, skill?: number): void }
-export interface SoloOpts { mode: Mode; map?: string; skill: number; fill: number; b64?: boolean; /** open to the other people on this claude.ai page */ page?: boolean; /** where the first round is played */ first?: string }
+export interface Link { send(b: ArrayBuffer | Uint8Array): void; close(): void; onmsg: ((b: ArrayBuffer) => void) | null; onclose: ((code: number, why: string) => void) | null; onsnap?: ((s: Snap) => void) | null; solo: boolean; /** a battle on this device alone can stand still */ hold?(on: boolean): void; /** steps between two pictures of the battle */ gap?: number; /** played with the people on the same claude.ai page */ page?: boolean; /** how the messages travel, for the report */ via?: string; again?(map?: string, skill?: number): void }
+export interface SoloOpts { mode: Mode; map?: string; skill: number; fill: number; b64?: boolean; /** open to the other people on this claude.ai page */ page?: boolean; /** where the first round is played */ first?: string; /** crates with future tech */ sci?: boolean }
 
 export class WsLink implements Link {
   onmsg: Link['onmsg'] = null; onclose: Link['onclose'] = null; solo = false; private ws: WebSocket; private open = false; private dead = false; private wait: (ArrayBuffer | Uint8Array)[] = [];
@@ -77,17 +78,17 @@ export class HostCore {
   room: Room; private first = ''; private mesh: MeshHost | null = null; private last = 0; private timer: any = 0; private conn: Conn; private cache = new Map<string, World>();
   constructor(o: SoloOpts, base: string, private out: (b: Uint8Array) => void, seed: number, note?: (patch: string) => void) {
     const load = async (id: string) => { let w = this.cache.get(id); if (!w) { w = (await loadMap(id, p => getBin(base + p, !!o.b64))).world; this.cache.clear(); this.cache.set(id, w); } return w; };
-    const opts: RoomOpts = { code: o.page ? 'PAGE' : 'SOLO', mode: o.mode, maps: [...SMALL], map: o.map, bots: 1, skill: o.skill, fill: o.fill, open: !!o.page, load, seed, solo: !o.page, warm: o.page ? 6 : 4 }; this.room = new Room(opts); this.first = o.first ?? ''; if (o.page && note) this.mesh = new MeshHost(this.room, note); this.conn = { send: d => this.out(d), close: () => { } };
+    const opts: RoomOpts = { code: o.page ? 'PAGE' : 'SOLO', mode: o.mode, maps: turns(o.mode), map: o.mode === 'range' ? o.map : fits(o.mode, o.map), sci: o.sci, bots: 1, skill: o.skill, fill: o.fill, open: !!o.page, load, seed, solo: !o.page, warm: o.page ? 6 : 4 }; this.room = new Room(opts); this.first = o.first ?? ''; if (o.page && note) this.mesh = new MeshHost(this.room, note); this.conn = { send: d => this.out(d), close: () => { } };
   }
   async open(h: Hello) { await this.room.start(this.first || this.room.o.map); this.room.join(this.conn, { v: PROTO, ...h }); this.last = performance.now(); this.timer = setInterval(() => this.pulse(), 6); }
-  private pulse() { const n = performance.now(), d = Math.min(.25, (n - this.last) / 1000); this.last = n; this.room.advance(d); }
+  private still = false; private pulse() { if (this.still) { this.last = performance.now(); return; } const n = performance.now(), d = Math.min(.25, (n - this.last) / 1000); this.last = n; this.room.advance(d); }
   msg(b: ArrayBuffer) { this.room.message(this.conn, b); }
   /** news about the other pages */
-  tell(p: { hear?: string; d?: any; gone?: string; away?: boolean }) { const m = this.mesh; if (!m) return; if (p.hear) { try { m.hear(p.hear, p.d); } catch (e) { console.warn(e); /* another page cannot stop the battle with a senseless note */ } } else if (p.gone) m.leave(p.gone); else if (p.away !== undefined) m.rest(p.away); }
-  async again(map?: string, skill?: number) { if (skill !== undefined) this.room.o.skill = skill; await this.room.again(map); }
+  tell(p: { hear?: string; d?: any; gone?: string; away?: boolean; still?: boolean }) { if (p.still !== undefined) { this.still = p.still && !!this.room.o.solo; return; } const m = this.mesh; if (!m) return; if (p.hear) { try { m.hear(p.hear, p.d); } catch (e) { console.warn(e); /* another page cannot stop the battle with a senseless note */ } } else if (p.gone) m.leave(p.gone); else if (p.away !== undefined) m.rest(p.away); }
+  async again(map?: string, skill?: number) { if (skill !== undefined) this.room.o.skill = skill; await this.room.again(fits(this.room.o.mode, map)); }
   /** test builds only: jump to a situation */
   debug(c: string) { if (!DEV) return; const m = this.room.match, p = this.room.players[0], t = m?.tanks[p?.slot ?? -1]; if (!m || !t) return; const st = m.step.bind(m); m.step = () => { st(); m.step = st; this.act(m, t, c); }; }
-  private act(m: NonNullable<Room['match']>, t: any, c: string) { if (!DEV) return; const foe = m.tanks.filter(o => o?.alive && o.team !== t.team).sort((a, b) => Math.hypot(a!.p.x - t.p.x, a!.p.z - t.p.z) - Math.hypot(b!.p.x - t.p.x, b!.p.z - t.p.z))[0]; if (c === 'end') m.clock = 1e4; else if (c === 'win') { m.score[1 - t.team] = m.mode === 'tdm' ? m.score[1 - t.team] : 0; if (m.mode === 'tdm') m.score[t.team] = 99; } else if (c === 'die' && foe) { t.shield = 0; m.hurt(t, 1e9, foe.slot, 0, 0, 120); } else if (c === 'kill' && foe) { foe.shield = 0; m.hurt(foe, 1e9, t.slot, 0, 1, 210); } else if (c === 'sup') { t.supReady = true; m.events.push({ e: 'sup', s: t.slot }); } else if (c === 'near' && foe) { foe.shield = 0; foe.p.x = t.p.x + Math.sin(t.p.yaw) * 60; foe.p.z = t.p.z + Math.cos(t.p.yaw) * 60; foe.p.y = m.w.height(foe.p.x, foe.p.z); } else if (c === 'fire') { t.fire = 9; t.fireBy = foe?.slot ?? -1; m.events.push({ e: 'burn', s: t.slot }); } else if (c === 'god') t.hp = t.d.hp = 1e5; else if (c.startsWith('at ')) { const [x, z, y] = c.slice(3).split(' ').map(Number); t.p.x = x; t.p.z = z; t.p.y = m.w.height(x, z) + .1; t.p.yaw = y || 0; t.p.vx = t.p.vy = t.p.vz = 0; } }
+  private act(m: NonNullable<Room['match']>, t: any, c: string) { if (!DEV) return; const foe = m.tanks.filter(o => o?.alive && o.team !== t.team).sort((a, b) => Math.hypot(a!.p.x - t.p.x, a!.p.z - t.p.z) - Math.hypot(b!.p.x - t.p.x, b!.p.z - t.p.z))[0]; if (c === 'end') m.clock = 1e4; else if (c === 'win') m.finish(m.teams ? t.team : t.slot); else if (c.startsWith('score ')) { const [a, b] = c.slice(6).split(' ').map(Number); m.score[t.team] = a; m.score[1 - t.team] = b; } else if (c === 'die' && foe) { t.shield = 0; m.hurt(t, 1e9, foe.slot, 0, 0, 120); } else if (c === 'kill' && foe) { foe.shield = 0; m.hurt(foe, 1e9, t.slot, 0, 1, 210); } else if (c === 'sup') { t.supReady = true; m.events.push({ e: 'sup', s: t.slot }); } else if (c === 'near' && foe) { foe.shield = 0; foe.p.x = t.p.x + Math.sin(t.p.yaw) * 60; foe.p.z = t.p.z + Math.cos(t.p.yaw) * 60; foe.p.y = m.w.height(foe.p.x, foe.p.z); } else if (c === 'fire') { t.fire = 9; t.fireBy = foe?.slot ?? -1; m.events.push({ e: 'burn', s: t.slot }); } else if (c === 'god') t.hp = t.d.hp = 1e5; else if (c.startsWith('tech ')) { m.tech.give(t, +c.slice(5)); t.techCd = 0; } else if (c.startsWith('foe ') && foe) { const [k, d, a] = c.slice(4).split(' ').map(Number); foe.shield = 0; if (d) { const y = t.p.yaw + (a || 0); foe.p.x = t.p.x + Math.sin(y) * d; foe.p.z = t.p.z + Math.cos(y) * d; foe.p.y = m.w.height(foe.p.x, foe.p.z); foe.p.vx = foe.p.vz = 0; } if (k) { m.tech.give(foe, k); foe.techCd = 0; foe.cmd.aim = [t.p.x, t.p.y + 1, t.p.z]; m.tech.use(foe); } } else if (c.startsWith('wave ') && m.game) { const g = m.game as any; for (const o of [...m.tanks]) if (o?.robot) m.remove(o.slot); g.gone = []; g.left = g.boss = 0; g.wave = +c.slice(5) - 1; g.rest = .1; } else if (c === 'calm') { for (const o of m.tanks) if (o?.brain) { o.brain.update = () => { o.cmd.thr = o.cmd.str = 0; o.cmd.fire = false; }; } } else if (c.startsWith('at ')) { const [x, z, y] = c.slice(3).split(' ').map(Number); t.p.x = x; t.p.z = z; t.p.y = m.w.height(x, z) + .1; t.p.yaw = y || 0; t.p.vx = t.p.vy = t.p.vz = 0; } }
   close() { clearInterval(this.timer); }
 }
 export class SoloLink implements Link {
@@ -98,7 +99,8 @@ export class SoloLink implements Link {
   }
   send(b: ArrayBuffer | Uint8Array) { const u = b instanceof Uint8Array ? b.slice().buffer : b; if (this.w) this.w.postMessage(u, [u]); else this.core?.msg(u); }
   debug(c: string) { if (!DEV) return; if (this.w) this.w.postMessage({ dbg: c }); else this.core?.debug(c); }
-  protected tell(p: { hear?: string; d?: any; gone?: string; away?: boolean }) { if (this.w) this.w.postMessage({ tell: p }); else this.core?.tell(p); }
+  hold(on: boolean) { if (this.solo) this.tell({ still: on }); }
+  protected tell(p: { hear?: string; d?: any; gone?: string; away?: boolean; still?: boolean }) { if (this.w) this.w.postMessage({ tell: p }); else this.core?.tell(p); }
   again(map?: string, skill?: number) { if (this.w) this.w.postMessage({ again: 1, map, skill }); else void this.core?.again(map, skill); }
   close() { this.closed = true; this.w?.postMessage({ stop: 1 }); this.w?.terminate(); this.w = null; this.core?.close(); this.core = null; }
 }

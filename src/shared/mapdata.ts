@@ -2,17 +2,21 @@ import COL from './data/colliders.json';
 import { MapInfo, Mat, World } from './world';
 
 /** map file as written by tools/maps.py */
-export interface RawMap { id: string; name: string; place: string; blurb: string; size: number; hN: number; hMin: number; hMax: number; half: number; small?: number; sense?: number; water: number; ice?: number; grip: number; surf: number; zones: any[]; spawns: any; ffa: any[]; decks: number[][]; layers: number[]; cliff: number; far: { n: number; min: number; q: number[] }; env: any; names: string[]; inst: number[][] }
+export interface RawMap { id: string; name: string; place: string; blurb: string; size: number; hN: number; hMin: number; hMax: number; half: number; small?: number; sense?: number; water: number; ice?: number; grip: number; surf: number; zones: any[]; spawns: any; ffa: any[]; decks: number[][]; layers: number[]; cliff: number; far: { n: number; min: number; q: number[] }; env: any; names: string[]; inst: number[][]; pads?: number[][]; g?: number; jumps?: number[][]; goals?: { z: number; hw: number; h: number; /** half width of the pitch */ w: number } }
 export interface Inst { n: number; x: number; y: number; z: number; yaw: number; s: number; tint: number; box: number }
 export interface MapData { info: MapInfo; raw: RawMap; heights: Float32Array; far: Float32Array; inst: Inst[]; world: World }
 /** small battlefields full of walls: the ones that take turns when nobody asks for a place */
-export const SMALL = ['daro', 'gadani', 'quarry'] as const;
+export const SMALL = ['daro', 'gadani', 'quarry', 'moon'] as const;
 export const LARGE = ['kharan', 'shimshal', 'lehrbach', 'sabir'] as const;
+/** only for football */
+export const PITCH = ['arena'] as const;
 export const MAPS = [...SMALL, ...LARGE] as const;
 export const MAP_LABEL: Record<string, { name: string; place: string; blurb: string }> = {
   daro: { name: 'Kot Daro', place: 'Brick city, 16:40', blurb: 'A maze of old brick walls. Every corner can hide a tank, and the thin walls give way.' },
   gadani: { name: 'Gadani Beach', place: 'Ship-breaking yard, 11:15', blurb: 'A giant wreck, cut into slices, lies across the beach. Drive through it, around it, or wait inside.' },
   quarry: { name: 'Ziarat Quarry', place: 'Marble quarry, 09:20', blurb: 'White blocks to hide behind, two shallow pools, and a platform in the middle that everybody wants.' },
+  moon: { name: 'Chandni Base', place: 'Moon, 02:00', blurb: 'A glowing base on the moon. Tanks weigh little here, and launch pads throw them over the walls.' },
+  arena: { name: 'Falak Stadium', place: 'Orbit of the moon', blurb: 'A stadium for tank football. The edges of the pitch rise like a bowl, so the ball never gets stuck.' },
   kharan: { name: 'Kharan Refinery', place: 'Desert, 14:20', blurb: 'Ridges and dry riverbeds around a pumping station. Long sight lines, few places to hide.' },
   shimshal: { name: 'Shimshal Pass', place: 'High pass, 16:05', blurb: 'A radar station on a frozen lake. The ice is a shortcut with no cover and very little grip.' },
   lehrbach: { name: 'Lehrbach', place: 'River valley, 10:35', blurb: 'Three bridges and two fords cross one river. Hold the village or drive around it.' },

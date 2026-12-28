@@ -10,6 +10,7 @@ export const G = {
   uShM: { value: new THREE.Matrix4() }, uShO: { value: new THREE.Vector4(1, 1, 0, 0) }, uShS: { value: null as THREE.Texture | null }, uShD: { value: null as THREE.Texture | null }, uShP: { value: new THREE.Vector4(1 / 2048, 1 / 1024, .15, 1) },
   /* soft dark ground around everything that stands on it, seen from above */
   uAOT: { value: null as THREE.Texture | null }, uAOP: { value: new THREE.Vector4(1 / 1024, .5, 0, 0) },
+  /* how loud the crowd in the stadium is */ uCheer: { value: .12 },
   uWind: { value: new THREE.Vector4(.8, .6, .6, 0) }, /* the line from the camera to the followed vehicle: leaves give way there */ uSee: { value: new THREE.Vector4(0, 0, 0, 0) },
   /* x: depth, y: how much of everything nearer than that is dissolved (camera arm inside a building) */ uCut: { value: new THREE.Vector4(0, 0, 0, 0) }, uCutG: { value: new THREE.Vector4(0, 0, 0, 0) },
 };

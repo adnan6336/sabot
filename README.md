@@ -1,6 +1,20 @@
 # SABOT Low Poly
 
-The tank battle game SABOT in a soft, colourful low-poly world, made to run smoothly on ordinary laptops: eight tanks, seven battlefields, four modes, up to 16 players in one battle. Empty seats are filled with bots, and bots are always marked as bots.
+The tank battle game SABOT in a soft, colourful low-poly world, made to run smoothly on ordinary laptops: eight tanks, eight games on nine battlefields, sci-fi weapons and gadgets, up to 16 players in one battle. Empty seats are filled with bots, and bots are always marked as bots.
+
+## The games
+
+| | |
+|---|---|
+| **Robot Waves** | All players together (6 seats) against seven waves of robot tanks; every third wave brings a giant |
+| **Core Rush** | Steal the glowing core out of the enemy base and bring it home; three cores win |
+| **Arms Race** | Everyone alone; every kill gives the next sci-fi weapon, all eight win |
+| **Tank Football** | Push, shoot or blast the giant ball into the enemy goal, four against four |
+| **Conquest, Team Battle, Free-for-all, Last Tank** | The classic battles |
+
+Glowing crates lie on every battlefield. Pink ones hold a weapon (railgun, plasma balls, seeker rockets, Tesla coil, gravity bomb, EMP pulse), mint ones a gadget (jump jets, force field, cloak, overdrive, nanobots, helper drone). The crates can be switched off when you choose a battle.
+
+New players get a short lesson on the proving ground, and hints that wait for each action in the first battle. **H** explains everything on the display, the crates, the rules of the game and the keys at any time; on the proving ground every weapon and gadget can be tried out there.
 
 ## Play now
 
@@ -33,13 +47,15 @@ In the garage press **Battle** to join whoever is playing. To play with friends,
 |---|---|---|
 | Drive | W A S D, Space to brake | Left stick, A to brake |
 | Aim and fire | Mouse, left button | Right stick, RT |
-| Gunner sight, zoom | Right button, wheel | LT, RB |
+| Gunner sight, zoom | Right button, wheel | LT, press the left stick |
 | Ammunition | 1 2 3 | Y |
+| Use the sci-fi item from a crate | F | RB |
 | Special ability, smoke, repair | Q, E, R | B, LB, X |
 | Artillery (when charged) | G | D-pad up |
 | Thermal view (in the sight) | T | D-pad down |
 | Look around, mark a target | C, Z | Right stick click, D-pad left |
 | Map, scoreboard, radio | M, Tab, V | Scoreboard: View, radio: D-pad right |
+| What does what? | H | Menu, then "What does what?" |
 
 Every key can be changed under Settings. Phones and tablets get touch controls.
 
@@ -59,7 +75,7 @@ The game measures the computer while the first battle loads, picks one of five l
 - `wrangler.jsonc`, `cloudflare/worker.js`: the same server for Cloudflare Workers with Durable Objects. Connected to a Git repository, Cloudflare puts every new version online by itself; that restarts running battles.
 - `src/`: all source code in TypeScript. `src/shared` is the battle simulation, used by the browser, the Node server and Cloudflare alike; `src/shared/mesh.ts` carries it between browsers on claude.ai.
 - `tools/`: the scripts that made the tanks, grounds, trees, houses, pictures and music.
-- `test/`: the browser tests. `test/badnet.mjs` plays through networks that block WebSocket. `test/rounds.mjs` plays several short battles in a row in one room.
+- `test/`: the browser tests. `test/badnet.mjs` plays through networks that block WebSocket. `test/rounds.mjs` plays several short battles in a row in one room. `test/lesson.mjs` and `test/coach.mjs` play the lesson and the hints of the first battle.
 
 ## Change something and build again
 
@@ -67,13 +83,16 @@ The game measures the computer while the first battle loads, picks one of five l
     npm run build
 
 - Tank numbers (armour, guns, speed, prices): `src/shared/tanks.ts`
-- Modes and scoring: `src/shared/sim.ts`
+- Games and scoring: `src/shared/sim.ts` (list, classic battles), `src/shared/games.ts` (robot waves, core rush, arms race, football)
+- Sci-fi weapons and gadgets, crates: `src/shared/tech.ts`; how they look: `src/client/render/tech.ts`
+- Lesson, hints of the first battle, help pages: `src/client/game/tutorial.ts`, `src/client/game/coach.ts`, `src/client/ui/help.ts`
 - Bots: `src/shared/bots.ts`
 - Rewards and levels: `src/client/game/profile.ts`
 - Light, sky and colours of each map: `src/client/render/looks.ts`; colours of the ground: `tools/styles.py` (large maps), `tools/grounds.py` (small maps)
-- Small battlefields: every wall, block, pit and ramp stands in `tools/plans.py`, the things themselves are modelled in `tools/arenas.py`. After a change: `python3 tools/props.py` (only when a model changed), `python3 tools/grounds.py daro`, `node test/top.mjs daro`, `python3 tools/minimap.py daro`. `test/sim/run.sh arena daro 2` lets bots play it and prints sight lines, distances and jams; `python3 tools/heat.py daro` draws where they drove and fell
+- Small battlefields: every wall, block, pit and ramp stands in `tools/plans.py`, the things themselves are modelled in `tools/arenas.py` and `tools/space.py` (moon base, stadium). After a change: `python3 tools/props.py` (only when a model changed), `python3 tools/grounds.py daro`, `node test/top.mjs daro`, `python3 tools/minimap.py daro`. `test/sim/run.sh arena daro 2` lets bots play it and prints sight lines, distances and jams; `python3 tools/heat.py daro` draws where they drove and fell
 - Rules that only small maps have (field `small` in the map file): walls hide a tank from everybody who has no line to it, shorter radar, faster return, the side that is behind captures faster: `src/shared/sim.ts`
-- Which maps take turns: `SMALL` and `LARGE` in `src/shared/mapdata.ts`
+- Which maps take turns in which game: `src/shared/places.ts`, lists in `src/shared/mapdata.ts`
+- Sounds of the sci-fi things: `tools/scifi_sounds.py`
 - Look of the menus: `public/game.css`
 
 `tools/` and `test/` still contain the folder paths of the machine they were written on, and the tools also need the raw model and picture files, which are not included because of their size.

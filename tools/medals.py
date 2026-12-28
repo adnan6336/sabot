@@ -1,4 +1,4 @@
-"""twelve faceted medals on one sheet (4 x 4, 256 px each) -> public/assets/ui/medals.webp"""
+"""sixteen faceted medals on one sheet (4 x 4, 256 px each) -> public/assets/ui/medals.webp"""
 import math, os, numpy as np, cairocffi as cairo, cv2
 S = 256; W = S * 4; sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, W); c = cairo.Context(sf); L = math.radians(-125)
 def h(s): s = s.lstrip('#'); return tuple(int(s[i:i + 2], 16) / 255 for i in (0, 2, 4))
@@ -75,4 +75,26 @@ x, y = medal(13, 'gold', 'dec', VI, ('#ffd257', VI), True); K = [(-40, -20), (-2
 for P, k in ((((-40, -20), (-20, 4), (-32, 26)), .28), (((-20, 4), (0, 26), (-32, 26)), .10), (((-20, 4), (0, -34), (0, 26)), .30), (((0, -34), (20, 4), (0, 26)), -.10), (((20, 4), (32, 26), (0, 26)), -.02), (((20, 4), (40, -20), (32, 26)), -.18)): poly([(x + a, y + b) for a, b in P], sh('#ffd257', k))
 poly([(x - 32, y + 29), (x + 32, y + 29), (x + 32, y + 37), (x - 32, y + 37)], sh('#ffd257', -.14))
 for a, b, col in ((-40, -24, '#ff7a5c'), (0, -39, '#5ec5ff'), (40, -24, '#ff7a5c')): ring([pt(x + a, y + b, 6.5, k * math.pi / 3) for k in range(6)], [(x + a, y + b)] * 6, col, .28)
+# meteor: a tank that comes down from above
+x, y = medal(8, 'gold', 'dod', CO, (CO, '#ffd257'), True)
+for dx, w, l, k in ((0, 15, 62, .2), (-25, 9, 40, .05), (25, 9, 40, -.1)): poly([(x + dx - w, y - 6), (x + dx, y - 6), (x + dx, y - 6 - l)], sh('#ffb13a', k + .1)); poly([(x + dx + w, y - 6), (x + dx, y - 6), (x + dx, y - 6 - l)], sh('#ffb13a', k - .1))
+poly([(x - 40, y - 4), (x + 40, y - 4), (x + 32, y + 10), (x - 32, y + 10)], sh(CR, .3)); poly([(x - 32, y + 10), (x + 32, y + 10), (x + 24, y + 20), (x - 24, y + 20)], sh(CR, -.22)); poly([(x - 18, y - 16), (x + 18, y - 16), (x + 24, y - 4), (x - 24, y - 4)], sh(CR, .1))
+for a in (-52, -26, 26, 52): poly([(x + a * .62, y + 25), (x + a, y + 38), (x + a * .74, y + 38)], sh('#ffd257', .2 if a < 0 else -.1))
+poly([(x - 14, y + 26), (x + 14, y + 26), (x + 8, y + 38), (x - 8, y + 38)], sh('#ffd257', .1))
+# black hole: a dark ball in a ring of light
+x, y = medal(9, 'silver', 'dec', VI, ('#5be8ff', VI)); E = lambda r, q, k, n=20: [(x + math.cos(i * 2 * math.pi / n) * r, y + math.sin(i * 2 * math.pi / n) * r * q + math.cos(i * 2 * math.pi / n) * r * k) for i in range(n)]
+ring(E(58, .42, -.22), E(45, .40, -.22), '#ffd27a', .22); ring(E(45, .40, -.22), E(34, .38, -.22), '#ff8ad6', .22); B = [pt(x, y, 27, i * math.pi / 5) for i in range(10)]
+for i in range(10): a, b = B[i], B[(i + 1) % 10]; e = math.atan2((a[1] + b[1]) / 2 - y, (a[0] + b[0]) / 2 - x); poly([(x, y), a, b], sh('#2a2458', .16 * math.cos(e - L)))
+c.save(); c.rectangle(x - 80, y, 160, 80); c.clip(); ring(E(58, .42, -.22)[:11], E(45, .40, -.22)[:11], '#ffe2a0', .2) if False else None; P, Q_ = E(58, .42, -.22), E(45, .40, -.22)
+for i in range(1, 9): poly([P[i], P[i + 1], Q_[i + 1], Q_[i]], sh('#ffe2a0', .1 if i < 5 else -.1))
+c.restore()
+# robots: a head with two eyes
+x, y = medal(14, 'silver', 'oct', NA, (NA, '#5df2d0')); poly([(x - 34, y - 26), (x, y - 26), (x, y + 32), (x - 26, y + 32), (x - 34, y + 22)], sh('#cfd7ee', .22)); poly([(x + 34, y - 26), (x, y - 26), (x, y + 32), (x + 26, y + 32), (x + 34, y + 22)], sh('#cfd7ee', -.12)); poly([(x - 27, y - 15), (x + 27, y - 15), (x + 27, y + 9), (x - 27, y + 9)], sh(NA, -.3))
+for q in (-1, 1): ring([pt(x + q * 13, y - 3, 8.5, i * math.pi / 3) for i in range(6)], [(x + q * 13, y - 3)] * 6, '#ff5f6a', .3)
+[poly([(x - 16 + i * 11, y + 16), (x - 9 + i * 11, y + 16), (x - 9 + i * 11, y + 25), (x - 16 + i * 11, y + 25)], sh(NA, -.1)) for i in range(3)]; poly([(x - 3, y - 44), (x + 3, y - 44), (x + 3, y - 26), (x - 3, y - 26)], sh('#cfd7ee', -.1)); ring([pt(x, y - 46, 7, i * math.pi / 3) for i in range(6)], [(x, y - 46)] * 6, '#5df2d0', .3)
+# giant: the big head with a crown, cracked
+x, y = medal(15, 'gold', 'dec', CO, (CO, NA), True); poly([(x - 38, y - 12), (x, y - 12), (x, y + 40), (x - 28, y + 40), (x - 38, y + 26)], sh('#ff8a7a', .22)); poly([(x + 38, y - 12), (x, y - 12), (x, y + 40), (x + 28, y + 40), (x + 38, y + 26)], sh('#ff8a7a', -.14)); poly([(x - 30, y), (x + 30, y), (x + 26, y + 18), (x - 26, y + 18)], sh(NA, -.34))
+for q in (-1, 1): poly([(x + q * 22, y + 3), (x + q * 5, y + 10), (x + q * 8, y + 15), (x + q * 20, y + 13)], sh('#ffd257', .25))
+for P, k in ((((-34, -16), (-36, -42), (-16, -26)), .3), (((-16, -26), (0, -50), (16, -26)), .15), (((16, -26), (36, -42), (34, -16)), -.12)): poly([(x + a, y + b) for a, b in P], sh('#ffd257', k))
+poly([(x - 34, y - 16), (x - 16, y - 26), (x + 16, y - 26), (x + 34, y - 16)], sh('#ffd257', .05)); poly([(x + 8, y - 12), (x + 1, y - 1), (x + 9, y - 1), (x + 3, y + 9), (x + 14, y - 3), (x + 7, y - 4), (x + 13, y - 12)], sh(CO, -.5))
 sf.flush(); a = np.frombuffer(sf.get_data(), np.uint8).reshape(W, W, 4).astype('f').copy(); al = np.maximum(a[..., 3:] / 255, 1e-3); a[..., :3] = np.clip(a[..., :3] / al, 0, 255); f = os.path.dirname(os.path.abspath(__file__)) + '/../public/assets/ui/medals.webp'; cv2.imwrite(f, a.round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 88]); print(os.path.getsize(f)); b = a[..., :3] * al + np.array([240, 250, 255]) * (1 - al); cv2.imwrite('/tmp/medals.png', b.round().astype(np.uint8))

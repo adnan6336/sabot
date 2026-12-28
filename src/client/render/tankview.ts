@@ -48,8 +48,8 @@ export function trackPath(t: TrackDef, offs: Float32Array | null, out: Float32Ar
   return N;
 }
 
-export interface Pose { x: number; y: number; z: number; q: THREE.Quaternion; turret: number; gun: number; recoil: number; trackL: number; trackR: number; rws: number; sight: number; steer: number }
-export const newPose = (): Pose => ({ x: 0, y: 0, z: 0, q: new THREE.Quaternion(), turret: 0, gun: 0, recoil: 0, trackL: 0, trackR: 0, rws: 0, sight: 0, steer: 0 });
+export interface Pose { x: number; y: number; z: number; q: THREE.Quaternion; turret: number; gun: number; recoil: number; trackL: number; trackR: number; rws: number; sight: number; steer: number; /** size: the giants among the robots */ k: number }
+export const newPose = (): Pose => ({ x: 0, y: 0, z: 0, q: new THREE.Quaternion(), turret: 0, gun: 0, recoil: 0, trackL: 0, trackR: 0, rws: 0, sight: 0, steer: 0, k: 1 });
 const M = (o: Float32Array, i: number, p: Float32Array, pi: number, tx: number, ty: number, tz: number, ax: number, ay: number) => { // o[i] = p * T * Ry(ay) * Rx(ax)
   const ca = Math.cos(ay), sa = Math.sin(ay), cb = Math.cos(ax), sb = Math.sin(ax); i *= 12; pi *= 12;
   for (let r = 0; r < 3; r++) { const a = p[pi + r * 4], b = p[pi + r * 4 + 1], c = p[pi + r * 4 + 2], d = p[pi + r * 4 + 3]; const X = a * ca - c * sa, Z = a * sa + c * ca; o[i + r * 4] = X; o[i + r * 4 + 1] = b * cb + Z * sb; o[i + r * 4 + 2] = Z * cb - b * sb; o[i + r * 4 + 3] = a * tx + b * ty + c * tz + d; }
@@ -90,7 +90,7 @@ export class TankView {
   /** full pose; trackDetail recomputes the link path */
   update(p: Pose, trackDetail: boolean) {
     const b = this.bones, B = this.model.bones, { x, y, z, w } = p.q; const xx = x * x, yy = y * y, zz = z * z;
-    b[0] = 1 - 2 * (yy + zz); b[1] = 2 * (x * y - z * w); b[2] = 2 * (x * z + y * w); b[3] = p.x; b[4] = 2 * (x * y + z * w); b[5] = 1 - 2 * (xx + zz); b[6] = 2 * (y * z - x * w); b[7] = p.y; b[8] = 2 * (x * z - y * w); b[9] = 2 * (y * z + x * w); b[10] = 1 - 2 * (xx + yy); b[11] = p.z;
+    b[0] = 1 - 2 * (yy + zz); b[1] = 2 * (x * y - z * w); b[2] = 2 * (x * z + y * w); b[3] = p.x; b[4] = 2 * (x * y + z * w); b[5] = 1 - 2 * (xx + zz); b[6] = 2 * (y * z - x * w); b[7] = p.y; b[8] = 2 * (x * z - y * w); b[9] = 2 * (y * z + x * w); b[10] = 1 - 2 * (xx + yy); b[11] = p.z; if (p.k !== 1) for (const i of [0, 1, 2, 4, 5, 6, 8, 9, 10]) b[i] *= p.k;
     const o = (i: number, k: number) => { const par = B[i][1]; return B[i][2][k] - B[par][2][k]; };
     M(b, 1, b, 0, o(1, 0), o(1, 1), o(1, 2), 0, p.turret); M(b, 2, b, 1, o(2, 0), o(2, 1), o(2, 2), -p.gun, 0); M(b, 3, b, 2, 0, 0, -p.recoil, 0, 0); M(b, 4, b, B[4][1], o(4, 0), o(4, 1), o(4, 2), 0, p.rws); M(b, 5, b, B[5][1], o(5, 0), o(5, 1), o(5, 2), 0, p.sight);
     const W = this.model.wheels, half = W.length / 2; let ri = 0;

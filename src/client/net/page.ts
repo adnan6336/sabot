@@ -2,12 +2,12 @@ import { SoloLink, SoloOpts, Hello, Link } from './link';
 import { GAP, MESH, MeshPeer } from '../../shared/mesh';
 import { cleanName } from '../../shared/room';
 import { MODES, Mode } from '../../shared/sim';
-import { MAPS } from '../../shared/mapdata';
+import { fits } from '../../shared/places';
 
 /** the live room of claude.ai: everyone who has this page open right now */
 interface Peer { peer: string; sameTab: boolean; kind: string; presence: Readonly<Record<string, any>> }
 interface LiveRoom { presence(p: Record<string, unknown>): Promise<void>; peers(): readonly Peer[]; onPeers(f: (c: unknown) => void, e?: (x: unknown) => void): () => void; onConnection(f: (up: boolean) => void, e?: (x: unknown) => void): () => void }
-export interface PageGame { host: string; name: string; mode: Mode; map: string; n: number; over: boolean }
+export interface PageGame { host: string; name: string; mode: Mode; map: string; n: number; seats: number; over: boolean }
 
 /** who is here and which battles are open */
 export class Meet {
@@ -24,7 +24,7 @@ export class Meet {
   /** the platform sends a changed note 34 ms after the first change: starting that clock early lets fresh news leave almost at once */
   arm(ms: number) { setTimeout(() => { if (!this.dead) void this.r.presence({}).catch(() => { }); }, ms); }
   get count() { return 1 + this.others().length; }
-  games(): PageGame[] { const l: PageGame[] = []; for (const p of this.others()) { const g = p.presence.h; if (!g || typeof g !== 'object' || !(g.m in MODES) || g.m === 'range' || !(MAPS as readonly string[]).includes(g.p)) continue; l.push({ host: p.peer, name: cleanName(p.presence.n), mode: g.m, map: g.p, n: Math.max(1, Math.min(16, Number(g.c) | 0)), over: !!g.o }); } return l.sort((a, b) => b.n - a.n || (a.host < b.host ? -1 : 1)); }
+  games(): PageGame[] { const l: PageGame[] = []; for (const p of this.others()) { const g = p.presence.h; if (!g || typeof g !== 'object' || !Object.hasOwn(MODES, g.m) || g.m === 'range' || !fits(g.m, g.p)) continue; l.push({ host: p.peer, name: cleanName(p.presence.n), mode: g.m, map: g.p, n: Math.max(1, Math.min(MODES[g.m as Mode].seats, Number(g.c) | 0)), seats: MODES[g.m as Mode].seats, over: !!g.o }); } return l.sort((a, b) => b.n - a.n || (a.host < b.host ? -1 : 1)); }
   /** how many pages that look for the same thing come before this one */
   rank(s: string) { return this.others().filter(p => p.presence.s === s && p.peer < this.me).length; }
 }

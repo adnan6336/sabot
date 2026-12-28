@@ -1,6 +1,7 @@
 import { Match, MAX } from './sim';
-import { A16, C_INPUT, C_JSON, F_SEEN, flagsOf, INPUT_SIZE, phaseNo, PROTO, R, S_JSON, Snap, TankSnap, textMsg, W } from './proto';
+import { A16, C_INPUT, C_JSON, decMore, decTech, encMore, encTech, F_SEEN, flagsOf, INPUT_SIZE, phaseNo, PROTO, R, S_JSON, Snap, TankSnap, textMsg, W } from './proto';
 import type { Conn, Room } from './room';
+import { Tech } from './tech';
 
 /**
  * A battle between web pages that can only show each other one small note (4 KB of JSON, about 30 changes a second, changes may get lost).
@@ -9,7 +10,7 @@ import type { Conn, Room } from './room';
  * The note of every other page repeats its last inputs (i), what it has seen (a, b, k, r, q) and its messages to the host (o).
  * A page may read only a few of these notes (slow computer, busy network), so nothing counts on a note being read.
  */
-export const MESH = 1, GAP = 2, LIMIT = 3860, PIECE = 470, WIN = 120;
+export const MESH = 2, GAP = 2, LIMIT = 3860, PIECE = 470, WIN = 120;
 const TD = new TextDecoder(), TE = new TextEncoder(), w = new W(), bytes = (s: string) => { let n = s.length; for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) > 127) return TE.encode(s).length; return n; };
 export const b64 = (u: Uint8Array) => { let s = ''; for (let i = 0; i < u.length; i += 4096) s += String.fromCharCode(...u.subarray(i, i + 4096)); return btoa(s); };
 export const un64 = (t: string) => { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
@@ -20,20 +21,20 @@ export function encMesh(m: Match, round: number, who: { i: number; slot: number 
   w.o = 0; w.u8(round & 255); w.u32(m.tick); w.u8(phaseNo(m.phase)); w.f32(m.clock); w.f32(m.warm); w.f32(m.score[0]); w.f32(m.score[1]); w.u8(m.zones.length); for (const z of m.zones) { w.i8(z.own); w.i8(Math.round(z.prog * 100)); w.i8(z.cap); w.u8(z.n0 << 4 | z.n1); }
   if (m.mode === 'last') { w.u8(1); w.f32(m.ring.x); w.f32(m.ring.z); w.f32(m.ring.r); w.f32(m.ring.r1); } else w.u8(0);
   let mask = 0; for (let i = 0; i < MAX; i++) if (m.tanks[i]) mask |= 1 << i; w.u16(mask);
-  for (let i = 0; i < MAX; i++) { const t = m.tanks[i]; if (!t) continue; const p = t.p; w.u16(flagsOf(t)); w.i16(p.x * POS); w.i16(p.z * POS); w.i16(p.y * 100); w.i16(p.yaw * A16); w.i16(p.pitch * A16); w.i16(p.roll * A16); w.i16(p.vx * 500); w.i16(p.vz * 500); w.i16(p.tur * A16); w.i16(p.gun * A16); w.u16(t.hp); w.u32(t.era); w.u32(t.alive ? m.modMask(t) : 0); }
+  for (let i = 0; i < MAX; i++) { const t = m.tanks[i]; if (!t) continue; const p = t.p; w.u16(flagsOf(t)); w.i16(p.x * POS); w.i16(p.z * POS); w.i16(p.y * 100); w.i16(p.yaw * A16); w.i16(p.pitch * A16); w.i16(p.roll * A16); w.i16(p.vx * 500); w.i16(p.vz * 500); w.i16(p.tur * A16); w.i16(p.gun * A16); w.u16(t.hp); w.u32(t.era); w.u32(t.alive ? m.modMask(t) : 0); w.u16(t.alive ? Tech.mask(t) : Tech.mask(t) & 1536); } encMore(w, m);
   w.u8(who.length); for (const q of who) {
     const t = q.slot >= 0 ? m.tanks[q.slot] : null; w.u8(q.i | (t ? 0 : 128)); if (!t) continue; const p = t.p; w.u16(t.seen); w.u32(t.ack); w.f32(p.x); w.f32(p.y); w.f32(p.z); w.i16(p.yaw * A16); w.i16(p.pitch * A16); w.i16(p.roll * A16); w.i16(p.vx * 800); w.i16(p.vy * 800); w.i16(p.vz * 800); w.i16(p.w * 8000); w.i16(p.tur * A16); w.i16(p.gun * A16); w.u8(Math.min(255, p.air * 50));
-    w.u8(t.ammo | t.want << 2 | (t.supReady ? 16 : 0)); w.u8(t.mag); w.u16(ms(Math.max(t.reload, t.rof))); w.u16(ms(t.reload > 0 ? t.reloadMax : Math.max(.05, t.d.rof))); w.f32(m.dispersion(t)); w.u8(t.smoke); w.u16(cs(t.smokeCd)); w.u16(cs(t.repairCd)); w.u16(cs(t.spec)); w.u16(cs(t.specCd)); w.u8(t.aps); w.u16(cs(t.apsT)); w.u8(Math.min(255, t.sup / 340 * 255)); w.u16(cs(t.dead)); w.u16(t.shots & 65535); w.u16(cs(t.hurt)); w.u16(u16(t.stats.score)); w.u8(t.stats.kills); w.i8(t.nextSpawn); w.u8(Math.min(255, t.lag * 20));
+    w.u8(t.ammo | t.want << 2 | (t.supReady ? 16 : 0)); w.u8(t.mag); w.u16(ms(Math.max(t.reload, t.rof))); w.u16(ms(t.reload > 0 ? t.reloadMax : Math.max(.05, t.d.rof))); w.f32(m.dispersion(t)); w.u8(t.smoke); w.u16(cs(t.smokeCd)); w.u16(cs(t.repairCd)); w.u16(cs(t.spec)); w.u16(cs(t.specCd)); w.u8(t.aps); w.u16(cs(t.apsT)); w.u8(Math.min(255, t.sup / 340 * 255)); w.u16(cs(t.dead)); w.u16(t.shots & 65535); w.u16(cs(t.hurt)); w.u16(u16(t.stats.score)); w.u8(t.stats.kills); w.i8(t.nextSpawn); w.u8(Math.min(255, t.lag * 20)); encTech(w, t);
   }
   return w.u.slice(0, w.o);
 }
 /** the battle as page number `idx` sees it */
 export function decMesh(b: ArrayBuffer, idx: number): { round: number; snap: Snap } {
-  const r = new R(b), round = r.u8(), s: Snap = { tick: r.u32(), phase: r.u8(), clock: r.f32(), warm: r.f32(), score: [r.f32(), r.f32()], zones: [], ring: null, tanks: [], own: null, events: [], ek: [], lag: 0 }; const nz = r.u8(); for (let i = 0; i < nz; i++) { const own = r.i8(), prog = r.i8() / 100, cap = r.i8(), n = r.u8(); s.zones.push({ own, prog, cap, n0: n >> 4, n1: n & 15 }); } if (r.u8()) s.ring = [r.f32(), r.f32(), r.f32(), r.f32()]; const mask = r.u16();
-  for (let i = 0; i < MAX; i++) if (mask >> i & 1) { const t: TankSnap = { slot: i, flags: r.u16(), x: r.i16() / POS, z: r.i16() / POS, y: r.i16() / 100, yaw: r.i16() / A16, pitch: r.i16() / A16, roll: r.i16() / A16, vx: r.i16() / 500, vz: r.i16() / 500, tur: r.i16() / A16, gun: r.i16() / A16, hp: r.u16(), era: r.u32(), mods: r.u32() }; s.tanks.push(t); }
+  const r = new R(b), round = r.u8(), s: Snap = { tick: r.u32(), phase: r.u8(), clock: r.f32(), warm: r.f32(), score: [r.f32(), r.f32()], zones: [], ring: null, tanks: [], own: null, events: [], ek: [], lag: 0, pods: [], x: null }; const nz = r.u8(); for (let i = 0; i < nz; i++) { const own = r.i8(), prog = r.i8() / 100, cap = r.i8(), n = r.u8(); s.zones.push({ own, prog, cap, n0: n >> 4, n1: n & 15 }); } if (r.u8()) s.ring = [r.f32(), r.f32(), r.f32(), r.f32()]; const mask = r.u16();
+  for (let i = 0; i < MAX; i++) if (mask >> i & 1) { const t: TankSnap = { slot: i, flags: r.u16(), x: r.i16() / POS, z: r.i16() / POS, y: r.i16() / 100, yaw: r.i16() / A16, pitch: r.i16() / A16, roll: r.i16() / A16, vx: r.i16() / 500, vz: r.i16() / 500, tur: r.i16() / A16, gun: r.i16() / A16, hp: r.u16(), era: r.u32(), mods: r.u32(), fx: r.u16() }; s.tanks.push(t); } Object.assign(s, decMore(r));
   const n = r.u8(); for (let q = 0; q < n; q++) {
-    const h = r.u8(), mine = (h & 127) === idx; if (h & 128) continue; const seen = r.u16(), ack = r.u32(), x = r.f32(), y = r.f32(), z = r.f32(), yaw = r.i16() / A16, pitch = r.i16() / A16, roll = r.i16() / A16, vx = r.i16() / 800, vy = r.i16() / 800, vz = r.i16() / 800, om = r.i16() / 8000, tur = r.i16() / A16, gun = r.i16() / A16, air = r.u8() / 50, am = r.u8(), mag = r.u8(), reload = r.u16() / 1000, reloadMax = r.u16() / 1000, bloom = r.f32(), smoke = r.u8(), smokeCd = r.u16() / 100, repairCd = r.u16() / 100, spec = r.u16() / 100, specCd = r.u16() / 100, aps = r.u8(), apsT = r.u16() / 100, sup = r.u8() / 255, dead = r.u16(), shots = r.u16(), hurt = r.u16() / 100, score = r.u16(), kills = r.u8(), next = r.i8(), lag = r.u8() / 20; if (!mine) continue;
-    for (const t of s.tanks) if (seen >> t.slot & 1) t.flags |= F_SEEN; s.lag = lag; s.own = { ack, p: { x, y, z, yaw, pitch, roll, vx, vy, vz, w: om, tur, gun, air }, ammo: am & 3, want: am >> 2 & 3, supReady: !!(am & 16), mag, reload, reloadMax, bloom, smoke, smokeCd, repairCd, spec, specCd, aps, apsT, sup, dead: dead === 65535 ? 9999 : dead / 100, shots, hurt, score, kills, next };
+    const h = r.u8(), mine = (h & 127) === idx; if (h & 128) continue; const seen = r.u16(), ack = r.u32(), x = r.f32(), y = r.f32(), z = r.f32(), yaw = r.i16() / A16, pitch = r.i16() / A16, roll = r.i16() / A16, vx = r.i16() / 800, vy = r.i16() / 800, vz = r.i16() / 800, om = r.i16() / 8000, tur = r.i16() / A16, gun = r.i16() / A16, air = r.u8() / 50, am = r.u8(), mag = r.u8(), reload = r.u16() / 1000, reloadMax = r.u16() / 1000, bloom = r.f32(), smoke = r.u8(), smokeCd = r.u16() / 100, repairCd = r.u16() / 100, spec = r.u16() / 100, specCd = r.u16() / 100, aps = r.u8(), apsT = r.u16() / 100, sup = r.u8() / 255, dead = r.u16(), shots = r.u16(), hurt = r.u16() / 100, score = r.u16(), kills = r.u8(), next = r.i8(), lag = r.u8() / 20, p = { x, y, z, yaw, pitch, roll, vx, vy, vz, w: om, tur, gun, air, lx: 0, lz: 0, lt: 0 }, tc = decTech(r, p); if (!mine) continue;
+    for (const t of s.tanks) if (seen >> t.slot & 1) t.flags |= F_SEEN; s.lag = lag; s.own = { ack, p, ...tc, ammo: am & 3, want: am >> 2 & 3, supReady: !!(am & 16), mag, reload, reloadMax, bloom, smoke, smokeCd, repairCd, spec, specCd, aps, apsT, sup, dead: dead === 65535 ? 9999 : dead / 100, shots, hurt, score, kills, next };
   }
   return { round, snap: s };
 }
@@ -45,7 +46,7 @@ const pack = (s: string) => { const j = JSON.parse(s); for (const k in j) { cons
 const unpack = (s: string) => { if (!s.includes('"$"')) return s; const j = JSON.parse(s); for (const k in j) { const l = j[k]; if (l && Array.isArray(l.$) && Array.isArray(l.v)) j[k] = l.v.map((r: any[]) => Object.fromEntries(l.$.map((n: string, i: number) => [n, r[i]]))); } return JSON.stringify(j); };
 /** what a crowded note leaves out first: looks only */
 declare const DEV: boolean;
-const SMALL = new Set(['imp', 'mis', 'shot', 'land', 'ram', 'fd']);
+const SMALL = new Set(['imp', 'mis', 'shot', 'land', 'ram', 'fd', 'zap', 'dz', 'bnc']);
 // ---- the page that runs the battle --------------------------------------------------
 interface Rem { id: string; i: number; nonce: number; conn: Conn; ev: number; got: number; seq: number; heard: number; q: number; live: number; code: number; end: number }
 /** a message that is not yet cut, and a piece that somebody has not confirmed; to: one bit for every page that still needs it */

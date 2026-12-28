@@ -140,6 +140,59 @@ def quarry():
         w = inn & (m[:, 1] < -.05); c[w] = ramp(np.clip(-m[:, 1] / 1.5, 0, 1), [(0, '#e8e2d8'), (.45, '#a8d8d2'), (1, '#7fcac8')])[w]; k[w & (m[:, 1] < -.6)] = 3
         return np.clip(c * (1 + grain(len(c), .014)), 0, 1), k
     s.finish(colour); return s
+def craters(x, z, L):
+    h = np.zeros(np.shape(x), f32)
+    for a, b, r, deep in L: q = np.hypot(x - a, z - b) / r; h += np.where(q < 1, -deep + deep * 1.25 * ss(.25, 1, q), deep * .25 * (1 - ss(1, 1.5, q)))
+    return h
+def soil(m, a, b, e): return ramp(np.clip(.5 + a * .55 + b * .45 + (e - .5) * .25, 0, 1), [(0, '#a49fc6'), (.35, '#b4afd2'), (.7, '#c4bfde'), (1, '#d6d1ea')])
+def moonshape(L, lift=0.):
+    return lambda x, z, nf, d: lift + .7 * nf(1 / 46., 4, 61) + craters(x, z, L) * 1. + ss(26, 330, d) * (7 + 17 * nf(1 / 210., 4, 62)) + ss(460, 2300, d) * (50 + 300 * np.maximum(0, nf(1 / 820., 5, 63) + .14))
+def moon():
+    P = plans.moon(); q = np.random.default_rng(31); C = [(210, 40, 44, 7), (-190, 150, 52, 9), (40, 230, 38, 6), (-60, -210, 46, 8), (230, 220, 60, 10), (-270, -40, 50, 8)] + [(math.sin(a) * r, math.cos(a) * r, q.uniform(10, 24), q.uniform(1.4, 3.6)) for a, r in zip(q.uniform(0, 6.28, 26), q.uniform(175, 460, 26))]
+    s = Arena(P, moonshape(C)); H = s.half; s.grid(-H, -H, H, H, 6); s.rings = []
+    for a, b, c, d, k in P.floors: s.add([(a, b), (c, b), (c, d), (a, d), (a, b)])
+    for a, b, c, d, k in P.floors: # the landing place: a round mark
+        if k in ('landing', 'core'):
+            x, z = (a + c) / 2, (b + d) / 2
+            for r in ((14, 12.6, 3.2) if k == 'landing' else (6.4, 5.6)): s.rings.append((x, z, r, k)); s.lines.append(np.array([(x + math.sin(e) * r, z + math.cos(e) * r) for e in np.linspace(0, 2 * PI, 25)]))
+    for a, b, r, _ in C:
+        if r > 20: s.lines += [np.array([(a + math.sin(e) * r * k, b + math.cos(e) * r * k) for e in np.linspace(0, 2 * PI, 25)]) for k in (.6, 1.)]
+    s.build(tolmap(s, .11, 1.6), step_in=14, step_out=13)
+    def colour(s, m, n, V):
+        a, b = nz(m, 1 / 60., 21), nz(m, 1 / 16., 22); d = np.abs(m[:, [0, 2]]).max(1); inn = d < H; e = cell(m, 6, 1); e3 = cell(m, 3, 4); k = np.zeros(len(m), int); c = soil(m, a, b, e)
+        f = farcol(m, n, '#b3aed4', '#9893c0', ('#8a84b4', '#a7a1cc'), None, 30, 240, (.40, .60)); g = ss(300, 560, d); c = c * (1 - g[:, None]) + f * g[:, None]
+        t = np.clip(-m[:, 1] / 2.6, 0, 1); w = (t > .1) & (d < 520); c[w] = mixc(c, np.tile(hexc('#8d88b6'), (len(m), 1)), t * .55)[w]
+        ck = (np.floor(m[:, 0] / 6) + np.floor(m[:, 2] / 6)).astype(int) % 2 == 0
+        for kind, p, q_ in (('deck', '#8f93bd', '#878bb6'), ('plate', '#e3e4f2', '#d5d7ea'), ('store', '#a7abcd', '#9da1c6'), ('landing', '#8b90bb', '#8388b3'), ('green', '#8a6f7c', '#947886'), ('core', '#6f74a6', '#787db0')):
+            w = s.where(m, kind) & (np.abs(m[:, 1]) < 9); c[w & ck] = hexc(p); c[w & ~ck] = hexc(q_); k[w] = 1 if kind != 'green' else 0
+            if kind == 'deck': w &= np.abs(np.abs(m[:, 2]) - 92) < 1.7
+        for x, z, r, kd in s.rings:
+            u = np.hypot(m[:, 0] - x, m[:, 2] - z); r0 = {14: 12.6, 6.4: 5.6}.get(r)
+            if r0: w = (u < r * .995) & (u > r0 * .985); c[w] = hexc('#ffce5c' if kd == 'landing' else '#7fe6ff')
+            elif r == 3.2: c[u < r * .99] = hexc('#ffce5c')
+        return np.clip(c * (1 + grain(len(c), .016)), 0, 1), k
+    s.finish(colour); return s
+def arena():
+    P = plans.arena(); Lz, Wx, g = P.pitch; C = [(190, -40, 46, 8), (-200, -120, 50, 9), (60, 230, 44, 7), (-140, 210, 40, 6)]; mo = moonshape(C, 1.4)
+    s = Arena(P, lambda x, z, nf, d: 2.6 * (1 - ss(14, 40, d)) + mo(x, z, nf, d) * ss(14, 40, d)); H = s.half; B = 6.
+    s.grid(-48, -66, 48, 66, 8); s.grid(-14, -72, 14, 72, 8); circle = lambda x, z, r, n=33, a0=0., a1=2 * PI: s.lines.append(np.array([(x + math.sin(e) * r, z + math.cos(e) * r) for e in np.linspace(a0, a1, n)])); [circle(0, 0, r) for r in (10, 9.4)]; circle(0, 0, .9, 9)
+    s.marks = [(-Wx + 11, -.3, Wx - 11, .3)]
+    for q in (-1, 1): z0, z1 = sorted((q * (Lz - 15), q * (Lz - 14.4))); s.marks.append((-17, z0, 17, z1)); [s.marks.append((x, min(z0, q * Lz), x + .6, max(z1, q * Lz))) for x in (-17, 16.4)]
+    for a, b, c, d in s.marks: s.add([(a, b), (c, b), (c, d), (a, d), (a, b)], 8)
+    for v in (Wx - 11, Wx - 5.5, Wx): s.add([(v, -Lz), (v, Lz)], 8); s.add([(-v, -Lz), (-v, Lz)], 8)
+    for v in (Lz - 11, Lz - 5.5, Lz):
+        for q in (-1, 1): s.add([(-Wx, q * v), (-11, q * v)], 8); s.add([(11, q * v), (Wx, q * v)], 8)
+    s.build(tolmap(s, .08, 1.5), step_in=14, step_out=13)
+    def colour(s, m, n, V):
+        a, b = nz(m, 1 / 60., 21), nz(m, 1 / 16., 22); x, y, z = m[:, 0], m[:, 1], m[:, 2]; d = np.abs(m[:, [0, 2]]).max(1); e = cell(m, 6, 1); k = np.zeros(len(m), int); c = soil(m, a, b, e); f = farcol(m, n, '#b3aed4', '#9893c0', ('#8a84b4', '#a7a1cc'), None, 30, 240, (.40, .60)); u = ss(300, 560, d); c = c * (1 - u[:, None]) + f * u[:, None]
+        w = (d < H + 22) & (np.abs(x) < 78) & (np.abs(z) < 92); c[w] = np.where((np.floor(x / 8) + np.floor(z / 8)).astype(int)[:, None] % 2 == 0, hexc('#5a5f96')[None], hexc('#535890')[None])[w]; k[w] = 1
+        inn = (np.abs(x) < Wx + .4) & (np.abs(z) < Lz + .4) | (np.abs(x) < g + .8) & (np.abs(z) < Lz + 9); st = np.floor((z + 64) / 8).astype(int) % 2 == 0; c[inn] = np.where(st[:, None], hexc('#7fd08a')[None], hexc('#6cc27c')[None])[inn]; k[inn] = 0
+        ed = inn & (y > .02) & ~((np.abs(x) < 14) & (np.abs(z) > Lz - 11)); t = np.clip(y / 2.6, 0, 1); c[ed] = ramp(t, [(0, '#5fb59a'), (.25, '#5b8fc0'), (1, '#6a68b8')])[ed]; k[ed] = 1
+        w = inn & (np.abs(z) > Lz + .2); c[w] = np.where(((np.floor(x / 2) + np.floor(z / 2)).astype(int) % 2 == 0)[:, None], hexc('#eef0fa')[None], hexc('#cfd3ea')[None])[w]
+        r = np.hypot(x, z); w = (r < 9.98) & (r > 9.40) | (r < .88)
+        for q in s.marks: w |= (x > q[0]) & (x < q[2]) & (z > q[1]) & (z < q[3])
+        c[w & inn] = hexc('#f7fff4'); return np.clip(c * (1 + grain(len(c), .012)), 0, 1), k
+    s.finish(colour); return s
 if __name__ == '__main__':
     j = json.load(open(plans.DATA + 'colliders.json')); j.update(plans.P); json.dump(j, open(plans.DATA + 'colliders.json', 'w'), separators=(',', ':'))
-    for id in sys.argv[1:] or ['daro', 'gadani', 'quarry']: s = globals()[id](); plans.picture(s.plan, f'/tmp/plan_{id}.png')
+    for id in sys.argv[1:] or ['daro', 'gadani', 'quarry', 'moon', 'arena']: s = globals()[id](); plans.picture(s.plan, f'/tmp/plan_{id}.png')

@@ -4,13 +4,13 @@ import type { World, Box } from './world';
 
 export const DT = 1 / 30, GRAV = 9.81;
 /** everything the predictor needs to replay */
-export interface Phys { x: number; y: number; z: number; yaw: number; pitch: number; roll: number; vx: number; vy: number; vz: number; w: number; tur: number; gun: number; air: number }
+export interface Phys { x: number; y: number; z: number; yaw: number; pitch: number; roll: number; vx: number; vy: number; vz: number; w: number; tur: number; gun: number; air: number; /** a leap: where it comes down, and seconds until then (0 = on the ground) */ lx: number; lz: number; lt: number }
 export interface Input { thr: number; str: number; brake: boolean; ay: number; ap: number } // aim yaw/pitch in world space
 export interface Mob { engine: number; tracks: number; turret: number; boost: number; siege: boolean } // multipliers from damage and abilities
 export interface Obb { x: number; z: number; y: number; hx: number; hz: number; c: number; s: number; h: number; m: number; vx: number; vz: number }
-export const newPhys = (): Phys => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, vx: 0, vy: 0, vz: 0, w: 0, tur: 0, gun: 0, air: 0 });
-export const copyPhys = (a: Phys, b: Phys) => { a.x = b.x; a.y = b.y; a.z = b.z; a.yaw = b.yaw; a.pitch = b.pitch; a.roll = b.roll; a.vx = b.vx; a.vy = b.vy; a.vz = b.vz; a.w = b.w; a.tur = b.tur; a.gun = b.gun; a.air = b.air; };
-export interface StepOut { land: number; crushed: number[]; bump: number; rammed: number; ram: number }
+export const newPhys = (): Phys => ({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, vx: 0, vy: 0, vz: 0, w: 0, tur: 0, gun: 0, air: 0, lx: 0, lz: 0, lt: 0 });
+export const copyPhys = (a: Phys, b: Phys) => { a.x = b.x; a.y = b.y; a.z = b.z; a.yaw = b.yaw; a.pitch = b.pitch; a.roll = b.roll; a.vx = b.vx; a.vy = b.vy; a.vz = b.vz; a.w = b.w; a.tur = b.tur; a.gun = b.gun; a.air = b.air; a.lx = b.lx; a.lz = b.lz; a.lt = b.lt; };
+export interface StepOut { land: number; crushed: number[]; bump: number; rammed: number; ram: number; /** came down from a leap in this step */ down?: boolean; /** a launch pad has thrown it */ up?: boolean }
 const M = new Array(9).fill(0), v3: V3 = [0, 0, 0];
 
 /** oriented box overlap in the plane; returns push for A (nx,nz,depth) or null */
@@ -23,7 +23,8 @@ export function obb2(ax0: number, az0: number, ahx: number, ahz: number, ac: num
 
 /** one 1/30 s step of a vehicle. Deterministic: runs on the server and inside client prediction. */
 export function stepTank(p: Phys, i: Input, d: Derived, mob: Mob, w: World, others: Obb[] | null, out: StepOut) {
-  out.land = 0; out.crushed.length = 0; out.bump = 0; out.rammed = -1; out.ram = 0; const h = d.hull, dt = DT;
+  out.land = 0; out.crushed.length = 0; out.bump = 0; out.rammed = -1; out.ram = 0; out.down = out.up = false; if (p.lt > 0) { fly(p, i, w, out); turretStep(p, i, d, mob); return; } const h = d.hull, dt = DT;
+  if (w.jumps.length && p.air < .08 && !mob.siege) for (const j of w.jumps) if (hyp2(p.x - j[0], p.z - j[1]) < PAD_R) { leap(p, w, j[2], j[3]); out.up = true; turretStep(p, i, d, mob); return; }
   let fx = Math.sin(p.yaw), fz = Math.cos(p.yaw); let v = p.vx * fx + p.vz * fz, lat = p.vx * fz - p.vz * fx; // lat along left (+x at yaw 0)
   const grounded = p.air < .08; const thr = mob.siege ? 0 : clamp(i.thr, -1, 1), str = mob.siege ? clamp(i.str, -1, 1) * .35 : clamp(i.str, -1, 1); const surf = w.gripAt(p.x, p.z);
   const inWater = w.water > -900 && p.y < w.water - .25 ? sat((w.water - p.y) / 1.6) : 0; const vF = d.vF * mob.boost * lerp(1, .45, inWater) * lerp(.55, 1, mob.engine), vR = d.vR * lerp(1, .5, inWater) * Math.min(1.25, mob.boost);
@@ -65,12 +66,31 @@ export function stepTank(p: Phys, i: Input, d: Derived, mob: Mob, w: World, othe
   const pT = clamp(Math.atan2(F - Rr, L), -1, 1), rT = clamp(Math.atan2((fl + rl + ml) - (fr + rr + mr), 6 * tx), -1, 1);
   const drop = yT - p.y;
   if (grounded && drop > -.32 - Math.max(0, -Math.sin(p.pitch) * v) * dt) { const ny = p.y + drop * Math.min(1, 16 * dt); p.vy = clamp((ny - p.y) / dt, -14, 9); p.y = ny; p.air = 0; }
-  else { p.vy -= GRAV * 1.25 * dt; p.y += p.vy * dt; p.air += dt; if (p.y <= yT) { out.land = -p.vy; p.y = yT; p.air = 0; p.vy = 0; } }
+  else { p.vy -= GRAV * 1.25 * w.g * dt; p.y += p.vy * dt; p.air += dt; if (p.y <= yT) { out.land = -p.vy; p.y = yT; p.air = 0; p.vy = 0; } }
   const k = p.air > .08 ? 1.2 : 9; p.pitch += (pT - p.pitch) * Math.min(1, k * dt); p.roll += (rT - p.roll) * Math.min(1, k * dt);
-  // ---- turret and gun chase the world-space aim, stabilised against hull motion
-  eulerMat(p.yaw, p.pitch, p.roll, M); const ca = Math.cos(i.ap); mtv(M, Math.sin(i.ay) * ca, Math.sin(i.ap), Math.cos(i.ay) * ca, v3); let ty = Math.atan2(v3[0], v3[2]); const arc = d.arc < 3 ? d.arc * (mob.siege ? 1.8 : 1) : 9; const tp = Math.atan2(v3[1], hyp2(v3[0], v3[2])); const tr = d.turret * mob.turret * dt;
+  turretStep(p, i, d, mob);
+}
+/** turret and gun chase the world-space aim, stabilised against hull motion */
+function turretStep(p: Phys, i: Input, d: Derived, mob: Mob) {
+  const dt = DT; eulerMat(p.yaw, p.pitch, p.roll, M); const ca = Math.cos(i.ap); mtv(M, Math.sin(i.ay) * ca, Math.sin(i.ap), Math.cos(i.ay) * ca, v3); let ty = Math.atan2(v3[0], v3[2]); const arc = d.arc < 3 ? d.arc * (mob.siege ? 1.8 : 1) : 9; const tp = Math.atan2(v3[1], hyp2(v3[0], v3[2])); const tr = d.turret * mob.turret * dt;
   if (arc < 9) { ty = clamp(ty, -arc, arc); p.tur = clamp(approach(p.tur, ty, tr), -arc, arc); } else { const e = wrap(ty - p.tur); p.tur = wrap(p.tur + clamp(e, -tr, tr)); }
   const dep = d.dep * depMul(p.tur, d); p.gun = clamp(approach(p.gun, clamp(tp, -dep, d.elev), d.elevRate * (.35 + .65 * mob.turret) * dt), -dep, d.elev);
+}
+/** Leaps: jump jets and launch pads throw a tank along an arc. It climbs first and then moves on, so that it clears the wall right in front of it; walls and other tanks are below. */
+export const LEAP = [9, 31];
+/** launch pads of a place: this close to the middle of one, and up it goes */
+export const PAD_R = 2.5;
+export const leapTime = (w: World, d = 28) => (w.g < .6 ? 1.4 : 1) * (1.35 + d * .034);
+/** room for a tank to stand: nothing solid, no steep ground, no deep water */
+export function standing(w: World, x: number, z: number, r = 3.4): boolean { if (Math.abs(x) > w.half - 9 || Math.abs(z) > w.half - 9) return false; const h = w.height(x, z); if (w.water > -900 && h < w.water - 1.1) return false; if (Math.abs(w.height(x + 2.6, z) - w.height(x - 2.6, z)) > 2.2 || Math.abs(w.height(x, z + 2.6) - w.height(x, z - 2.6)) > 2.2) return false; let ok = true; w.near(x, z, r, b => { if (!ok || b.y + b.hy < h + .5) return; const dx = x - b.x, dz = z - b.z, lx = Math.max(0, Math.abs(dx * b.c - dz * b.s) - b.hx), lz = Math.max(0, Math.abs(dx * b.s + dz * b.c) - b.hz); if (lx * lx + lz * lz < r * r) ok = false; }); return ok; }
+const STEPS = [0, 2, 4, 6, 8, 10, 12, -2, -4, -6, -8, -10, -12, -15, -18, -22];
+/** where a leap toward a point comes down: there, or as soon as there is room behind it (so looking at a wall takes you over it), else in front of it; null when there is no free spot */
+export function landing(w: World, x: number, z: number, ax: number, az: number, o: { x: number; z: number }): { x: number; z: number } | null { const yaw = Math.atan2(ax - x, az - z), D = clamp(hyp2(ax - x, az - z), LEAP[0], LEAP[1] - 3); for (const a of [0, .16, -.16, .34, -.34]) for (const s of STEPS) { const L = D + s; if (L < LEAP[0] || L > LEAP[1]) continue; const X = x + Math.sin(yaw + a) * L, Z = z + Math.cos(yaw + a) * L; if (standing(w, X, Z)) { o.x = X; o.z = Z; return o; } } return null; }
+export function leap(p: Phys, w: World, x: number, z: number, T = leapTime(w, hyp2(x - p.x, z - p.z))) { const g = GRAV * 1.25 * w.g; p.lx = x; p.lz = z; p.lt = T; p.vy = (w.support(x, z, w.height(x, z) + 3) - p.y) / T + .5 * g * T; p.air = 1; p.w = 0; }
+function fly(p: Phys, i: Input, w: World, out: StepOut) {
+  const dt = DT, h = p.y - w.height(p.x, p.z), k = Math.min(1, dt / Math.max(dt, p.lt) * clamp(.16 + h * .2, .16, 1)), nx = p.x + (p.lx - p.x) * k, nz = p.z + (p.lz - p.z) * k; p.vx = (nx - p.x) / dt; p.vz = (nz - p.z) / dt; p.x = nx; p.z = nz; p.vy -= GRAV * 1.25 * w.g * dt; p.y += p.vy * dt; p.lt -= dt; p.air = 1;
+  p.w = approach(p.w, clamp(i.str, -1, 1) * 1.1, 4 * dt); p.yaw = wrap(p.yaw + p.w * dt); const q = Math.min(1, 3 * dt); p.pitch += (clamp(p.vy * .011, -.13, .16) - p.pitch) * q; p.roll += (-p.w * .1 - p.roll) * q;
+  if (p.lt <= dt * .5) { p.x = p.lx; p.z = p.lz; p.y = w.support(p.x, p.z, w.height(p.x, p.z) + 3); p.lt = 0; p.air = 0; p.vy = 0; const v = hyp2(p.vx, p.vz) || 1, s = Math.min(3.5, v); p.vx *= s / v; p.vz *= s / v; p.pitch = p.roll = 0; out.down = true; }
 }
 /** less depression over the engine deck */
 export const depMul = (tur: number, d: Derived) => d.arc < 3 ? 1 : 1 - .55 * sat((Math.abs(tur) - 2.2) / .5);

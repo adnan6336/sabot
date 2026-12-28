@@ -6,17 +6,18 @@ import type { Look } from './looks';
 import type { MapData, Inst } from '../../shared/mapdata';
 import type { Pipeline } from './pipeline';
 
-/** kinds of surface: 0 as it is, 1 painted, 2 leaf, 3 glass, 4 lamp or lit window */
-export const PROP_VS = HEAD + VLIGHT + QROT + /*glsl*/`in vec4 a0,a1,a2,iA,iB,iC; uniform mat4 viewMatrix,projectionMatrix; uniform float uUnit,uSnow,uNight; uniform vec4 uWind; uniform vec3 uSunC,uSky; uniform vec3 uTopC; out vec4 vC; out vec3 vN; out float vWr; 
+/** kinds of surface: 0 as it is, 1 painted, 2 leaf, 3 glass, 4 lamp or lit window, 6 shines, 7 shines in the paint of the piece, 8 somebody in the crowd */
+export const PROP_VS = HEAD + VLIGHT + QROT + /*glsl*/`in vec4 a0,a1,a2,iA,iB,iC; uniform mat4 viewMatrix,projectionMatrix; uniform float uUnit,uSnow,uNight,uCheer; uniform vec4 uWind; uniform vec3 uSunC,uSky; uniform vec3 uTopC; out vec4 vC; out vec3 vN; out float vWr; 
 #ifdef SEE
 out vec3 vWP; out float vZ;
 #endif
-void main(){float k=a0.w;vec3 p=a0.xyz*uUnit;p.y*=iC.w;p*=iA.w;vec3 w=qrot(iB,p)+iA.xyz,n=qrot(iB,a1.xyz);
+void main(){float k=a0.w;vec3 p=a0.xyz*uUnit;p.y*=iC.w;p*=iA.w;if(k>7.5){float h=a2.w*43.;p.y+=abs(sin(uTime*(3.6+2.4*uCheer+fract(h)*1.2)+h))*uCheer;}vec3 w=qrot(iB,p)+iA.xyz,n=qrot(iB,a1.xyz);
 #ifdef SWAY
  if(a2.w>0.&&iC.w>.9){float ph=iA.x*.13+iA.z*.17,h=p.y*.075;vec2 s=uWind.xy*uWind.z*h*h*(.20+.34*sin(uTime*1.15+ph)+.14*sin(uTime*2.6+ph*2.));float f=uTime*(2.2+uWind.z)+dot(p,vec3(1.1,1.7,1.3))+ph;w.xz+=(s+vec2(sin(f),cos(f*.83))*.045*uWind.z)*a2.w;w.y+=sin(f*.7)*.03*uWind.z*a2.w;}
 #endif
  vec3 c=a2.rgb*a2.rgb;float ao=a1.w;vWr=.16;vec3 e=vec3(0.);if(k>.5&&k<2.5){c*=iC.rgb;if(k>1.5)vWr=.30;}else c*=.93+.14*fract(iA.x*.37+iA.z*.71);
- if(k>2.5){vec3 V=normalize(uCam-w),R=reflect(-V,n);float f=.22+.6*pow(1.-max(dot(n,V),0.),3.);vec3 q=mix(uFogA,uTopC,sat(R.y*1.3+.1))*.9+uSunC*pow(max(dot(R,uSun),0.),40.)*1.4;e=q*f;c*=1.-f*.7;if(k>3.5){float o=uNight*step(.22,fract(iA.x*.173+iA.z*.297+a0.x*.0031+a0.y*.0017));e=mix(e,vec3(1.15,.74,.30),o);c*=1.-o*.8;}}
+ if(k>5.5&&k<7.5){vec3 g=a2.rgb*a2.rgb;if(k>6.5)g*=iC.rgb;e=g*1.3;c=g*.06;}
+ else if(k>2.5&&k<5.5){vec3 V=normalize(uCam-w),R=reflect(-V,n);float f=.22+.6*pow(1.-max(dot(n,V),0.),3.);vec3 q=mix(uFogA,uTopC,sat(R.y*1.3+.1))*.9+uSunC*pow(max(dot(R,uSun),0.),40.)*1.4;e=q*f;c*=1.-f*.7;if(k>3.5){float o=uNight*step(.22,fract(iA.x*.173+iA.z*.297+a0.x*.0031+a0.y*.0017));e=mix(e,vec3(1.15,.74,.30),o);c*=1.-o*.8;}}
  else c=mix(c,vec3(.96,.97,1.),uSnow*smoothstep(.60,.76,n.y)*step(.38,ao)*(1.-step(1.5,k)*.35));
  vC=vec4(c,ao*(.55+.45*ao));vN=n;haze(w,n);vFog.rgb+=e*vFog.a;vec4 v=viewMatrix*vec4(w,1.);
 #ifdef SEE
@@ -58,7 +59,7 @@ const TRUCK: Record<string, string> = { kharan: '#e9b265', shimshal: '#7fa58f', 
 const FALL = /^(spruce|oak|birch|palm|deadtree|pole|lamp|mast)/, GONE = /^(barrel)/, UP = new THREE.Vector3(0, 1, 0);
 let bank: Promise<Bank> | null = null; export const propBank = () => bank ??= loadBank('props.low');
 export class Props {
-  group = new THREE.Group(); /* picture, shadows of what moves, shadows of what stands still: only one of them is looked through at a time */ private sets = [0, 1, 2].map(() => new THREE.Group()); pass(k: number) { for (let i = 0; i < 3; i++) this.sets[i].visible = i === k; } types: Type[] = []; data!: Float32Array; private base!: Float32Array; private own: number; private inst: Inst[]; private state: Uint8Array; private anim: { i: number; t: number; ax: number; az: number; k: number }[] = []; private mats: THREE.Material[] = []; private fr = new THREE.Frustum(); private pm = new THREE.Matrix4(); private sph = new THREE.Sphere(); private v = new THREE.Vector3(); private typeOf!: Uint16Array; private ao: THREE.DataTexture | null = null; private cutting = false;
+  group = new THREE.Group(); /* picture, shadows of what moves, shadows of what stands still: only one of them is looked through at a time */ private sets = [0, 1, 2].map(() => new THREE.Group()); pass(k: number) { for (let i = 0; i < 3; i++) this.sets[i].visible = i === k; } types: Type[] = []; data!: Float32Array; private base!: Float32Array; private own: number; private inst: Inst[]; private state: Uint8Array; private anim: { i: number; t: number; ax: number; az: number; k: number }[] = []; private mats: THREE.Material[] = []; private fr = new THREE.Frustum(); private pm = new THREE.Matrix4(); private sph = new THREE.Sphere(); private v = new THREE.Vector3(); private typeOf!: Uint16Array; /** what shines or flies in the colour of a side: friends are always the first colour, whichever side one is on */ sides(swap: boolean) { const P = ({ arena: [0, 1], moon: [5, 6], daro: [6, 7] } as Record<string, number[]>)[this.md.raw.id]; if (!P || !this.data) return; for (const t of this.types) if (/^(ar_goal|ar_wall|mb_beacon|bk_flag|bk_stall)/.test(t.name)) for (const i of t.inst) { const k = P.indexOf(this.inst[i].tint); if (k < 0) continue; const v = lin(this.look.paint[P[swap ? 1 - k : k]]), o = i * 12 + 8; for (const d of [this.data, this.base]) { d[o] = v.x; d[o + 1] = v.y; d[o + 2] = v.z; } } } private ao: THREE.DataTexture | null = null; private cutting = false;
   constructor(private md: MapData, private look: Look, private pipe: Pipeline) { this.own = md.inst.length; this.group.add(...this.sets); this.inst = md.inst.concat(forest(md, pipe.q.trees)); this.state = new Uint8Array(this.inst.length); }
   async load() {
     const b = await propBank(), L = this.look, u: U = { ...G, uUnit: { value: b.unit }, uSnow: { value: L.snow }, uNight: { value: L.night }, uTopC: { value: lin(L.dome[0]) } }, mk = (d: Record<string, any>) => { const m = raw(PROP_VS, PROP_FS, u, { defines: d }); this.mats.push(m); return m; };
